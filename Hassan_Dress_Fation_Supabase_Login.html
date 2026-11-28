@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hassan Dress Fashion – Udhaar & Customer Ledger Management System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Nastaliq Urdu, Noto Sans Arabic & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              ocean: '#0369a1',
+              oceanDark: '#0c4a6e',
+              sky: '#0284c7',
+              ice: '#f0f9ff',
+              frost: '#e0f2fe',
+              emerald: '#059669'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --font-urdu: 'Noto Sans Arabic', 'Inter', sans-serif;
+      --font-nastaliq: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', serif;
+      --font-en: 'Inter', 'Noto Sans Arabic', sans-serif;
+    }
+
+    body {
+      background-color: #f0f9ff;
+      color: #0f172a;
+      font-family: var(--font-urdu);
+      overflow-x: hidden;
+    }
+
+    html[dir="ltr"] body {
+      font-family: var(--font-en);
+    }
+
+    .nastaliq-title {
+      font-family: var(--font-nastaliq);
+      line-height: 2;
+    }
+
+    html[dir="ltr"] .nastaliq-title {
+      font-family: var(--font-en);
+      line-height: 1.3;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e0f2fe;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7dd3fc;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0284c7;
+    }
+
+    /* Print Stylesheet for PDF Reports & Ledgers */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #bae6fd !important;
+      }
+      main {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-200 selection:text-sky-950">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 right-5 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-100 via-white to-blue-100">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden border border-sky-200">
+      <div class="bg-gradient-to-r from-sky-700 to-blue-800 p-6 text-center border-b-4 border-sky-400 relative">
+        <button onclick="toggleLanguage()" class="absolute top-4 left-4 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/30 transition">
+          <i class="fa-solid fa-language mr-1"></i> <span id="login-lang-btn">English</span>
+        </button>
+        <div class="w-16 h-16 mx-auto bg-white rounded-2xl flex items-center justify-center text-sky-700 text-2xl font-bold shadow-md mb-3">
+          <i class="fa-solid fa-scissors"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-white tracking-wide">Hassan Dress Fashion</h1>
+        <p class="text-sky-100 text-sm mt-1" data-i18n="appSubtitle">ادھار اور کسٹمر کھاتہ مینجمنٹ سسٹم</p>
+      </div>
+
+      <form id="login-form" class="p-6 sm:p-8 space-y-5">
+        <div>
+          <label class="block text-sm font-semibold text-sky-950 mb-1.5">ای میل (Email)</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 start-0 flex items-center ps-3.5 text-sky-600">
+              <i class="fa-solid fa-user"></i>
+            </span>
+            <input type="email" id="login-email" autocomplete="username" placeholder="name@example.com" required
+              class="w-full ps-10 pe-4 py-3 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition bg-sky-50/50" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-sky-950 mb-1.5" data-i18n="passwordLabel">پاس ورڈ (Password)</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 start-0 flex items-center ps-3.5 text-sky-600">
+              <i class="fa-solid fa-lock"></i>
+            </span>
+            <input type="password" id="login-password" autocomplete="current-password" placeholder="Password" required
+              class="w-full ps-10 pe-4 py-3 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition bg-sky-50/50" />
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3 text-center"></div>
+
+        <button type="submit" class="w-full py-3.5 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2 text-base">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span data-i18n="loginBtn">لاگ ان کریں (Login)</span>
+        </button>
+
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900">
+          <i class="fa-solid fa-cloud text-sky-600 me-1"></i> Supabase Email & Password سے محفوظ لاگ اِن
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col lg:flex-row bg-sky-50/70">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden bg-white text-sky-950 px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm border-b border-sky-200 no-print">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+        <div>
+          <h1 class="font-bold text-base leading-tight text-sky-800">Hassan Dress Fashion</h1>
+          <p class="text-[11px] text-sky-600" data-i18n="shortTag">ادھار و کھاتہ سسٹم</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLanguage()" class="px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold border border-sky-200">
+          <span class="lang-switch-text">English</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-sky-950/40 z-30 hidden lg:hidden no-print"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 start-0 z-40 h-screen w-72 bg-white text-sky-950 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 rtl:translate-x-full rtl:lg:translate-x-0 ltr:-translate-x-full ltr:lg:translate-x-0 border-e border-sky-200 shadow-sm no-print">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-sky-100 bg-gradient-to-b from-sky-50 to-white">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl font-bold shadow-sm">
+            <i class="fa-solid fa-scissors"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base text-sky-950 leading-snug">Hassan Dress Fashion</h2>
+            <p class="text-xs text-sky-600 font-medium" data-i18n="shopSub">سلائی و ملبوسات لوازمات</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition bg-sky-600 text-white shadow-sm">
+          <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+          <span data-i18n="navDashboard">ڈیش بورڈ (Dashboard)</span>
+        </button>
+
+        <button onclick="navigate('open-desk')" data-nav="open-desk" class="nav-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <span class="flex items-center gap-3">
+            <i class="fa-solid fa-user-clock w-5 text-center text-sky-600"></i>
+            <span data-i18n="navOpenDesk">کھلا کسٹمر سیکشن (Open Desk)</span>
+          </span>
+          <span id="nav-open-count" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-sky-100 text-sky-800 border border-sky-200">0</span>
+        </button>
+
+        <button onclick="navigate('udhaar')" data-nav="udhaar" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-sky-600"></i>
+          <span data-i18n="navUdhaar">نیا ادھار / بل (Udhaar Entry)</span>
+        </button>
+
+        <button onclick="navigate('recovery')" data-nav="recovery" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <i class="fa-solid fa-hand-holding-dollar w-5 text-center text-emerald-600"></i>
+          <span data-i18n="navRecovery">رقم کی وصولی (Recovery)</span>
+        </button>
+
+        <button onclick="navigate('customers')" data-nav="customers" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <i class="fa-solid fa-users w-5 text-center text-sky-600"></i>
+          <span data-i18n="navCustomers">گاہک اور کھاتہ (Customers)</span>
+        </button>
+
+        <button onclick="navigate('products')" data-nav="products" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <i class="fa-solid fa-boxes-stacked w-5 text-center text-sky-600"></i>
+          <span data-i18n="navProducts">سامان اور اسٹاک (Products)</span>
+        </button>
+
+        <button onclick="navigate('reports')" data-nav="reports" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <i class="fa-solid fa-file-lines w-5 text-center text-sky-600"></i>
+          <span data-i18n="navReports">رپورٹس (Reports & PDF)</span>
+        </button>
+
+        <button onclick="navigate('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50">
+          <i class="fa-solid fa-gear w-5 text-center text-sky-600"></i>
+          <span data-i18n="navSettings">بیک اپ اور سیٹنگز (Backup)</span>
+        </button>
+      </nav>
+
+      <!-- Auto-save status & Footer -->
+      <div class="p-4 border-t border-sky-100 bg-sky-50/70 space-y-3">
+        <div class="flex items-center justify-between text-xs text-sky-800">
+          <span class="flex items-center gap-1.5 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span data-i18n="offlineSaved">آف لائن محفوظ شدہ</span>
+          </span>
+          <span id="last-saved-time" class="font-mono text-[11px] text-sky-600">--:--</span>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="toggleLanguage()" class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-sky-100 text-sky-800 text-xs font-semibold border border-sky-200 transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-language"></i>
+            <span class="lang-switch-text">English</span>
+          </button>
+          <button onclick="logout()" class="py-2 px-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold border border-red-200 transition" title="Logout">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- Print Header (Only visible when printing) -->
+      <div class="hidden print-only border-b-2 border-sky-800 pb-4 mb-6 text-center">
+        <h1 class="text-2xl font-bold">Hassan Dress Fashion</h1>
+        <p class="text-sm text-slate-600">Udhaar & Customer Ledger Management System — Tailoring & Garment Accessories</p>
+        <p class="text-xs text-slate-500 mt-1" id="print-timestamp"></p>
+      </div>
+
+      <!-- Top Action Bar (Desktop) -->
+      <div class="hidden lg:flex items-center justify-between bg-white px-6 py-4 rounded-2xl shadow-sm border border-sky-200 mb-6 no-print">
+        <div>
+          <h1 id="page-title" class="text-xl font-bold text-sky-950" data-i18n="navDashboard">ڈیش بورڈ (Dashboard)</h1>
+          <p class="text-xs text-sky-600 mt-0.5" id="current-date-display"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="navigate('open-desk')" class="px-4 py-2.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-sm border border-sky-300 transition flex items-center gap-2">
+            <i class="fa-solid fa-user-clock text-sky-700"></i>
+            <span data-i18n="openDeskQuickBtn">کھلے گاہک (Open Desk)</span>
+          </button>
+          <button onclick="navigate('udhaar')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="quickUdhaarBtn">نیا ادھار درج کریں</span>
+          </button>
+          <button onclick="navigate('recovery')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-coins"></i>
+            <span data-i18n="quickRecoveryBtn">وصولی درج کریں</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           SECTION 1: DASHBOARD
+      ========================================================= -->
+      <section id="view-dashboard" class="view-section space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-sky-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-sky-700" data-i18n="kpiTodaySales">آج کی کل فروخت</p>
+              <h3 id="kpi-today-sales" class="text-2xl font-extrabold text-sky-950 mt-1" dir="ltr">Rs. 0</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-sky-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-sky-700" data-i18n="kpiTodayUdhaar">آج کا کل ادھار</p>
+              <h3 id="kpi-today-udhaar" class="text-2xl font-extrabold text-blue-700 mt-1" dir="ltr">Rs. 0</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-file-invoice"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-sky-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-sky-700" data-i18n="kpiTodayRecovery">آج کی کل وصولی</p>
+              <h3 id="kpi-today-recovery" class="text-2xl font-extrabold text-emerald-600 mt-1" dir="ltr">Rs. 0</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-sky-700 to-blue-900 p-5 rounded-2xl shadow-md text-white flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-sky-100" data-i18n="kpiTotalOutstanding">مجموعی بقایا ادھار</p>
+              <h3 id="kpi-total-outstanding" class="text-2xl font-extrabold text-white mt-1" dir="ltr">Rs. 0</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-white/15 text-sky-100 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-sky-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-sky-700" data-i18n="kpiTotalCustomers">کل گاہک</p>
+              <h3 id="kpi-total-customers" class="text-2xl font-extrabold text-sky-950 mt-1">0</h3>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Action Strip -->
+        <div class="grid grid-cols-3 gap-2 lg:hidden no-print">
+          <button onclick="navigate('open-desk')" class="p-3 rounded-2xl bg-sky-100 text-sky-900 border border-sky-300 font-bold text-xs shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-user-clock"></i>
+            <span data-i18n="openDeskQuickBtn">کھلے گاہک</span>
+          </button>
+          <button onclick="navigate('udhaar')" class="p-3 rounded-2xl bg-sky-600 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span data-i18n="quickUdhaarBtn">نیا ادھار</span>
+          </button>
+          <button onclick="navigate('recovery')" class="p-3 rounded-2xl bg-emerald-600 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-coins"></i>
+            <span data-i18n="quickRecoveryBtn">وصولی</span>
+          </button>
+        </div>
+
+        <!-- Dashboard Lower Grid: Top Udhaar Customers + Today's Transactions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Top Udhaar Customers -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-sky-100 flex items-center justify-between bg-sky-50/70">
+              <h3 class="font-bold text-sky-950 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-sky-600"></i>
+                <span data-i18n="topUdhaarTitle">سب سے زیادہ ادھار والے گاہک</span>
+              </h3>
+              <button onclick="navigate('customers')" class="text-xs font-semibold text-sky-700 hover:underline" data-i18n="viewAll">سب دیکھیں</button>
+            </div>
+            <div id="dashboard-top-customers" class="divide-y divide-sky-100 flex-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Today's Transactions -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-sky-100 flex items-center justify-between bg-sky-50/70">
+              <h3 class="font-bold text-sky-950 flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-sky-600"></i>
+                <span data-i18n="todayTxTitle">آج کی لین دین (Today's Transactions)</span>
+              </h3>
+              <span id="today-tx-count" class="text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2.5 py-1 rounded-full">0</span>
+            </div>
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-sm text-start">
+                <thead class="bg-sky-50/80 text-sky-900 text-xs uppercase border-b border-sky-200">
+                  <tr>
+                    <th class="px-4 py-3 text-start" data-i18n="thCustomer">گاہک</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thType">تفصیل / نوعیت</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thAmount">رقم</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thStatus">بقایا / طریقہ</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-today-tx" class="divide-y divide-sky-100">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 1B: OPEN CUSTOMER DESK (کھلا کسٹمر سیکشن)
+      ========================================================= -->
+      <section id="view-open-desk" class="view-section hidden space-y-6">
+        <!-- Pin / Open Customer Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-200 p-4 sm:p-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-sky-950 flex items-center gap-2">
+                <i class="fa-solid fa-user-clock text-sky-600"></i>
+                <span data-i18n="openDeskTitle">آج کے کھلے گاہک — بار بار آنے والے دکانداروں کا لائیو سیکشن</span>
+              </h2>
+              <p class="text-xs text-sky-700 mt-1" data-i18n="openDeskDesc">
+                جو دکاندار یا درزی دن میں بار بار نلکی میچ کرنے یا چھوٹا سامان لینے آتے ہیں، ان کا کھاتہ یہاں کھلا رکھیں اور ہر وزٹ کی انٹری فوراً شامل کریں۔
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select id="open-desk-customer-select" class="px-3.5 py-2.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 text-sm font-semibold outline-none focus:ring-2 focus:ring-sky-500">
+                <!-- Populated by JS -->
+              </select>
+              <button type="button" onclick="pinCustomerToDesk()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                <i class="fa-solid fa-thumbtack"></i>
+                <span data-i18n="pinCustomerBtn">سیکشن کھولیں (Open)</span>
+              </button>
+              <button type="button" onclick="openCustomerModal()" class="px-3.5 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-sm font-bold transition">
+                <i class="fa-solid fa-user-plus"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Customer Quick Switcher Tabs -->
+          <div id="open-desk-tabs" class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-sky-100">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Open Customer Cards / Live Workspaces -->
+        <div id="open-desk-cards" class="space-y-6">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: UDHAAR ENTRY (نیا ادھار / بل)
+      ========================================================= -->
+      <section id="view-udhaar" class="view-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Udhaar Entry Form -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-sky-200 p-5 sm:p-6">
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-sky-100">
+              <h2 class="text-lg font-bold text-sky-950 flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-sky-600"></i>
+                <span data-i18n="udhaarFormTitle">ادھار / سامان فروخت کی انٹری</span>
+              </h2>
+              <button type="button" onclick="openCustomerModal()" class="text-xs font-bold bg-sky-600 text-white px-3 py-2 rounded-xl hover:bg-sky-700 transition">
+                <i class="fa-solid fa-user-plus me-1"></i> <span data-i18n="newCustomerBtn">نیا گاہک</span>
+              </button>
+            </div>
+
+            <form id="udhaar-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelDate">تاریخ (Date)</label>
+                  <input type="date" id="udhaar-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none bg-sky-50/50" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelSelectCustomer">گاہک منتخب کریں (Customer)</label>
+                  <select id="udhaar-customer" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none bg-sky-50/50">
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelSelectProduct">سامان کا نام (Product)</label>
+                  <select id="udhaar-product" onchange="onUdhaarProductChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none bg-sky-50/50">
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelUnit">یونٹ (Unit)</label>
+                  <input type="text" id="udhaar-unit" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50 text-sky-800 font-semibold outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelQty">مقدار (Quantity)</label>
+                  <input type="number" step="0.01" min="0.01" id="udhaar-qty" value="1" oninput="calculateUdhaarTotals()" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none font-bold" dir="ltr" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelUnitPrice">فی یونٹ قیمت (Rs.)</label>
+                  <input type="number" step="0.01" min="0" id="udhaar-price" value="0" oninput="calculateUdhaarTotals()" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none font-bold" dir="ltr" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelTotalPrice">کل قیمت (Total)</label>
+                  <input type="number" id="udhaar-total" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-sky-300 bg-sky-50 text-sky-950 font-extrabold outline-none" dir="ltr" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-emerald-700 mb-1" data-i18n="labelReceivedUpfront">نقد وصول شدہ رقم (Received Rs.)</label>
+                  <input type="number" step="0.01" min="0" id="udhaar-received" value="0" oninput="calculateUdhaarTotals()" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 focus:ring-2 focus:ring-emerald-500 outline-none font-bold text-emerald-800 bg-emerald-50/40" dir="ltr" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-red-700 mb-1" data-i18n="labelRemainingUdhaar">بقایا ادھار رقم (Remaining Udhaar)</label>
+                  <input type="number" id="udhaar-remaining" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 font-extrabold outline-none" dir="ltr" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelNotes">اضافی نوٹس (Notes)</label>
+                <input type="text" id="udhaar-notes" placeholder="مثلاً: قمیض کے لیے سفید نلکی اور بٹن..." class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none" />
+              </div>
+
+              <div class="pt-2 flex flex-wrap gap-3">
+                <button type="submit" class="flex-1 py-3.5 px-5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-check-circle"></i>
+                  <span data-i18n="saveUdhaarBtn">ادھار محفوظ کریں (Save Entry)</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Recent Udhaar Entries List -->
+          <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/70">
+              <h3 class="font-bold text-sky-950" data-i18n="recentUdhaarTitle">حالیہ ادھار انٹریاں</h3>
+            </div>
+            <div id="recent-udhaar-list" class="divide-y divide-sky-100 overflow-y-auto max-h-[540px]">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: PAYMENT RECOVERY (رقم کی وصولی)
+      ========================================================= -->
+      <section id="view-recovery" class="view-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-sky-200 p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-sky-950 pb-4 mb-5 border-b border-sky-100 flex items-center gap-2">
+              <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
+              <span data-i18n="recoveryFormTitle">گاہک سے رقم کی وصولی (Payment Recovery)</span>
+            </h2>
+
+            <form id="recovery-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelDate">تاریخ (Date)</label>
+                  <input type="date" id="recovery-date" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-sky-50/50" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelSelectCustomer">گاہک منتخب کریں</label>
+                  <select id="recovery-customer" onchange="onRecoveryCustomerChange()" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-sky-50/50">
+                    <!-- Populated by JS -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Customer Balance Info Banner -->
+              <div class="bg-gradient-to-r from-sky-700 to-blue-800 text-white p-4 rounded-xl flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-sky-100 block" data-i18n="currentBalanceLabel">موجودہ بقایا ادھار:</span>
+                  <span id="recovery-current-balance" class="text-xl font-extrabold text-white" dir="ltr">Rs. 0</span>
+                </div>
+                <button type="button" onclick="fillFullRecoveryBalance()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-sky-900 text-xs font-bold transition">
+                  <span data-i18n="fullBalanceBtn">مکمل رقم بھریں</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-emerald-700 mb-1" data-i18n="labelRecoveryAmount">وصول شدہ رقم (Amount Rs.)</label>
+                  <input type="number" step="0.01" min="1" id="recovery-amount" required class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 focus:ring-2 focus:ring-emerald-500 outline-none font-extrabold text-lg text-emerald-800 bg-emerald-50/40" dir="ltr" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelPaymentMethod">ادائیگی کا طریقہ (Method)</label>
+                  <select id="recovery-method" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-emerald-500 outline-none bg-sky-50/50">
+                    <option value="Cash">نقد (Cash)</option>
+                    <option value="Bank Transfer">بینک ٹرانسفر (Bank)</option>
+                    <option value="EasyPaisa / JazzCash">ایزی پیسہ / جاز کیش (Mobile Wallet)</option>
+                    <option value="Other">دیگر (Other)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-sky-900 mb-1" data-i18n="labelNotes">نوٹس / رسید حوالہ</label>
+                <input type="text" id="recovery-notes" placeholder="مثلاً: جزوی ادائیگی وصول ہوئی" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-emerald-500 outline-none" />
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-check"></i>
+                <span data-i18n="saveRecoveryBtn">وصولی محفوظ کریں (Save Payment)</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Recent Payments List -->
+          <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-sky-100 bg-sky-50/70">
+              <h3 class="font-bold text-sky-950" data-i18n="recentPaymentsTitle">حالیہ وصولیاں (Recent Recoveries)</h3>
+            </div>
+            <div id="recent-recovery-list" class="divide-y divide-sky-100 overflow-y-auto max-h-[500px]">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: CUSTOMER MANAGEMENT & LEDGER
+      ========================================================= -->
+      <section id="view-customers" class="view-section hidden space-y-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 start-0 flex items-center ps-3.5 text-sky-500">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input type="text" id="customer-search" oninput="renderCustomersTable()" placeholder="گاہک کا نام یا موبائل نمبر تلاش کریں..." class="w-full ps-10 pe-4 py-2.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-sky-500 outline-none text-sm bg-sky-50/40" />
+          </div>
+          <button onclick="openCustomerModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span data-i18n="addNewCustomerBtn">نیا گاہک شامل کریں</span>
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-start">
+              <thead class="bg-sky-700 text-white text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thCustomerName">گاہک کا نام</th>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thPhone">موبائل نمبر</th>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thTotalUdhaar">کل ادھار</th>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thTotalReceived">کل وصولی</th>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thBalance">باقی رقم</th>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thWhatsApp">واٹس ایپ ریمنڈر</th>
+                  <th class="px-4 py-3.5 text-start" data-i18n="thActions">عمل</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body" class="divide-y divide-sky-100">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 5: PRODUCT & UNIT MANAGEMENT
+      ========================================================= -->
+      <section id="view-products" class="view-section hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Products List -->
+          <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-sky-100 flex flex-wrap items-center justify-between gap-3 bg-sky-50/70">
+              <h2 class="text-lg font-bold text-sky-950 flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked text-sky-600"></i>
+                <span data-i18n="productListTitle">سلائی لوازمات کی فہرست (Product List)</span>
+              </h2>
+              <button onclick="openProductModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
+                <i class="fa-solid fa-plus"></i>
+                <span data-i18n="addProductBtn">نئی چیز شامل کریں</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-start">
+                <thead class="bg-sky-50 text-sky-900 text-xs uppercase border-b border-sky-200">
+                  <tr>
+                    <th class="px-4 py-3 text-start" data-i18n="thProductName">سامان کا نام</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thUnit">یونٹ</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thBuyPrice">خرید قیمت</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thSellPrice">فروخت قیمت</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thStock">موجودہ اسٹاک</th>
+                    <th class="px-4 py-3 text-start" data-i18n="thActions">عمل</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body" class="divide-y divide-sky-100">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Units Management -->
+          <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-sky-200 p-5 h-fit space-y-4">
+            <h3 class="text-base font-bold text-sky-950 border-b border-sky-100 pb-3 flex items-center gap-2">
+              <i class="fa-solid fa-ruler-combined text-sky-600"></i>
+              <span data-i18n="unitsTitle">پیمائش کے یونٹس (Units)</span>
+            </h3>
+
+            <form id="unit-form" class="flex gap-2">
+              <input type="text" id="new-unit-input" required placeholder="نیا یونٹ (مثلاً: پیکٹ / بنڈل)" class="flex-1 px-3 py-2 rounded-xl border border-sky-200 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </form>
+
+            <div id="units-list" class="flex flex-wrap gap-2 pt-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 6: REPORTS (PDF & EXCEL EXPORT)
+      ========================================================= -->
+      <section id="view-reports" class="view-section hidden space-y-6">
+        <!-- Report Tabs & Export Buttons -->
+        <div class="bg-white rounded-2xl shadow-sm border border-sky-200 p-4 space-y-4 no-print">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectReportTab('daily')" data-rtab="daily" class="rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white">Daily Report (روزانہ)</button>
+            <button onclick="selectReportTab('monthly')" data-rtab="monthly" class="rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200">Monthly Report (ماہانہ)</button>
+            <button onclick="selectReportTab('ledger')" data-rtab="ledger" class="rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200">Customer Ledger (کھاتہ)</button>
+            <button onclick="selectReportTab('outstanding')" data-rtab="outstanding" class="rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200">Outstanding Udhaar (بقایا)</button>
+            <button onclick="selectReportTab('payments')" data-rtab="payments" class="rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200">Payment History (وصولیاں)</button>
+            <button onclick="selectReportTab('products')" data-rtab="products" class="rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200">Product Sales (فروخت)</button>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-end justify-between gap-4 pt-3 border-t border-sky-100">
+            <div id="report-filters" class="flex flex-wrap items-center gap-3">
+              <!-- Dynamic Filter Inputs -->
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="exportCurrentReportExcel()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Excel (CSV)</span>
+              </button>
+              <button onclick="printReportPDF()" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>PDF / Print</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Output Container -->
+        <div id="report-output" class="bg-white rounded-2xl shadow-sm border border-sky-200 p-5 print-card">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 7: BACKUP & SETTINGS
+      ========================================================= -->
+      <section id="view-settings" class="view-section hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Manual Backup & Restore -->
+          <div class="bg-white rounded-2xl shadow-sm border border-sky-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-sky-950 flex items-center gap-2">
+              <i class="fa-solid fa-database text-sky-600"></i>
+              <span data-i18n="backupTitle">ڈیٹا بیک اپ اور ریسٹور (Backup & Restore)</span>
+            </h3>
+            <p class="text-xs text-sky-800 leading-relaxed" data-i18n="backupDesc">
+              آپ کا تمام ڈیٹا خودکار طور پر آپ کے کمپیوٹر/براؤزر میں آف لائن محفوظ ہوتا رہتا ہے۔ مزید حفاظت کے لیے آپ کسی بھی وقت بیک اپ فائل ڈاؤن لوڈ کر سکتے ہیں۔
+            </p>
+
+            <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900 flex items-center justify-between">
+              <span><i class="fa-solid fa-shield-check text-sky-600 me-1"></i> آخری آٹو بیک اپ:</span>
+              <span id="settings-backup-time" class="font-mono font-bold">--</span>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="downloadBackupJSON()" class="flex-1 py-3 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-download"></i>
+                <span data-i18n="downloadBackupBtn">بیک اپ ڈاؤن لوڈ کریں</span>
+              </button>
+
+              <label class="flex-1 py-3 px-4 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-950 border border-sky-300 text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-upload"></i>
+                <span data-i18n="restoreBackupBtn">بیک اپ اپ لوڈ کریں</span>
+                <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-4 border-t border-sky-100">
+              <button onclick="resetToSampleData()" class="text-xs text-red-600 hover:underline font-semibold">
+                <i class="fa-solid fa-rotate-left me-1"></i> نمونہ ڈیٹا دوبارہ لوڈ کریں (Reset Sample Data)
+              </button>
+            </div>
+          </div>
+
+          <!-- Change Supabase Password -->
+          <div class="bg-white rounded-2xl shadow-sm border border-sky-200 p-6 space-y-4">
+            <h3 class="text-lg font-bold text-sky-950 flex items-center gap-2">
+              <i class="fa-solid fa-key text-emerald-600"></i>
+              <span>Supabase لاگ اِن پاس ورڈ تبدیل کریں</span>
+            </h3>
+            <form id="password-form" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-sky-900 mb-1">نیا پاس ورڈ (کم از کم 8 حروف)</label>
+                <input type="password" id="set-password" minlength="8" autocomplete="new-password" required class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition">
+                Supabase پاس ورڈ تبدیل کریں
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODALS
+  ========================================================= -->
+
+  <!-- 1. Add / Edit Customer Modal -->
+  <div id="customer-modal" class="fixed inset-0 bg-sky-950/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-sky-200">
+      <div class="bg-sky-700 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="customer-modal-title" class="font-bold text-base">نیا گاہک شامل کریں</h3>
+        <button onclick="closeModal('customer-modal')" class="text-sky-100 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="customer-form" class="p-5 space-y-4">
+        <input type="hidden" id="cust-id" />
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1">گاہک کا نام (Customer Name) *</label>
+          <input type="text" id="cust-name" required placeholder="مثلاً: ماسٹر محمد اسلم" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1">موبائل / واٹس ایپ نمبر *</label>
+          <input type="text" id="cust-phone" required placeholder="03001234567" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1">پتہ / دکان (Address)</label>
+          <input type="text" id="cust-address" placeholder="مثلاً: مین بازار، درزی مارکیٹ" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1">نوٹس (Notes)</label>
+          <textarea id="cust-notes" rows="2" placeholder="اضافی تفصیل..." class="w-full px-3.5 py-2 rounded-xl border border-sky-200 text-sm outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('customer-modal')" class="px-4 py-2.5 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 text-sm font-bold">منسوخ</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">محفوظ کریں</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Product Modal -->
+  <div id="product-modal" class="fixed inset-0 bg-sky-950/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-sky-200">
+      <div class="bg-sky-700 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="product-modal-title" class="font-bold text-base">نئی چیز شامل کریں</h3>
+        <button onclick="closeModal('product-modal')" class="text-sky-100 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="product-form" class="p-5 space-y-4">
+        <input type="hidden" id="prod-id" />
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1">سامان کا نام (Product Name) *</label>
+          <input type="text" id="prod-name" required placeholder="مثلاً: نلکی (Nal Ki)" class="w-full px-3.5 py-2.5 rounded-xl border border-sky-200 text-sm outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">یونٹ (Unit)</label>
+            <select id="prod-unit" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm outline-none bg-sky-50/50">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">موجودہ اسٹاک (Stock)</label>
+            <input type="number" step="0.01" id="prod-stock" value="50" required dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">خریداری قیمت (Buy Rs.)</label>
+            <input type="number" step="0.01" id="prod-buy" value="0" required dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-sky-950 mb-1">فروخت قیمت (Sell Rs.) *</label>
+            <input type="number" step="0.01" id="prod-sell" value="0" required dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-sky-200 text-sm outline-none" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('product-modal')" class="px-4 py-2.5 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 text-sm font-bold">منسوخ</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">محفوظ کریں</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Customer Full Ledger Modal -->
+  <div id="ledger-modal" class="fixed inset-0 bg-sky-950/60 z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-sky-200">
+      <div class="bg-sky-700 text-white px-5 py-4 flex items-center justify-between no-print">
+        <div>
+          <h3 id="ledger-cust-name" class="font-bold text-lg text-white">Customer Ledger</h3>
+          <p id="ledger-cust-meta" class="text-xs text-sky-100"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold">
+            <i class="fa-solid fa-print me-1"></i> Print
+          </button>
+          <button onclick="closeModal('ledger-modal')" class="text-sky-100 hover:text-white p-1">
+            <i class="fa-solid fa-xmark text-xl"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-3 gap-3 p-4 bg-sky-50 border-b border-sky-200 text-center">
+        <div class="bg-white p-3 rounded-xl border border-sky-200">
+          <span class="text-xs text-sky-700 block">کل ادھار (Total Udhaar)</span>
+          <span id="ledger-total-udhaar" class="text-base sm:text-lg font-extrabold text-sky-950" dir="ltr">Rs. 0</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-sky-200">
+          <span class="text-xs text-sky-700 block">کل وصولی (Total Received)</span>
+          <span id="ledger-total-received" class="text-base sm:text-lg font-extrabold text-emerald-600" dir="ltr">Rs. 0</span>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-sky-300 bg-sky-50/60">
+          <span class="text-xs text-sky-800 block">باقی رقم (Remaining Balance)</span>
+          <span id="ledger-balance" class="text-base sm:text-lg font-extrabold text-red-600" dir="ltr">Rs. 0</span>
+        </div>
+      </div>
+
+      <!-- WhatsApp Quick Action Bar inside Ledger -->
+      <div id="ledger-wa-buttons" class="px-4 py-3 bg-sky-50/80 border-b border-sky-200 flex flex-wrap gap-2 no-print">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Chronological Ledger Table -->
+      <div class="overflow-y-auto flex-1 p-4">
+        <table class="w-full text-sm text-start border-collapse">
+          <thead class="bg-sky-50 text-sky-950 text-xs uppercase border-b border-sky-200">
+            <tr>
+              <th class="px-3 py-2.5 text-start">تاریخ</th>
+              <th class="px-3 py-2.5 text-start">تفصیل (سامان / ادائیگی)</th>
+              <th class="px-3 py-2.5 text-start">ادھار (+)</th>
+              <th class="px-3 py-2.5 text-start">وصولی (-)</th>
+              <th class="px-3 py-2.5 text-start">بقایا بیلنس</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-table-body" class="divide-y divide-sky-100">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. WhatsApp Message Preview & Edit Modal -->
+  <div id="whatsapp-modal" class="fixed inset-0 bg-sky-950/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-sky-200">
+      <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-whatsapp text-2xl"></i>
+          <div>
+            <h3 id="wa-modal-title" class="font-bold text-base">WhatsApp Reminder</h3>
+            <p id="wa-modal-recipient" class="text-xs text-emerald-100" dir="ltr"></p>
+          </div>
+        </div>
+        <button onclick="closeModal('whatsapp-modal')" class="text-emerald-100 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <!-- Template Switcher Tabs -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="switchWaTemplate('udhaar')" class="wa-type-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-900">Udhaar Reminder</button>
+          <button type="button" onclick="switchWaTemplate('statement')" class="wa-type-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200">Account Statement</button>
+          <button type="button" onclick="switchWaTemplate('payment')" class="wa-type-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200">Payment Reminder</button>
+          <button type="button" onclick="switchWaTemplate('thanks')" class="wa-type-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200">Thank You Message</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-sky-950 mb-1.5">پیغام کا متن (بھیجنے سے پہلے ترمیم کر سکتے ہیں):</label>
+          <textarea id="wa-message-text" rows="9" class="w-full p-3.5 rounded-xl border border-sky-200 focus:ring-2 focus:ring-emerald-500 outline-none text-sm leading-relaxed bg-sky-50/40"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="copyWaMessage()" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-regular fa-copy"></i> Copy Text
+          </button>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('whatsapp-modal')" class="px-4 py-2.5 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">بند کریں</button>
+            <button type="button" onclick="sendWhatsAppNow()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow flex items-center gap-2">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>WhatsApp میں کھولیں</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT (OFFLINE DATABASE & LOGIC)
+  ========================================================= -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Supabase project configuration (publishable key is intended for client-side use)
+    const SUPABASE_URL = 'https://djygsjozbfxicqmhfrzu.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_W0quFuQfB7eIUBZkCL-xNg_Ipp5nU7l';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const STORAGE_KEY = 'hassan_dress_fashion_db_v2';
+
+    // Bilingual Dictionary
+    const I18N = {
+      ur: {
+        appSubtitle: 'ادھار اور کسٹمر کھاتہ مینجمنٹ سسٹم',
+        usernameLabel: 'یوزر نیم (Username)',
+        passwordLabel: 'پاس ورڈ (Password)',
+        loginBtn: 'لاگ ان کریں (Login)',
+        defaultCreds: 'ڈیفالٹ لاگ ان:',
+        shortTag: 'ادھار و کھاتہ سسٹم',
+        shopSub: 'سلائی و ملبوسات لوازمات',
+        navDashboard: 'ڈیش بورڈ (Dashboard)',
+        navOpenDesk: 'کھلا کسٹمر سیکشن',
+        navUdhaar: 'نیا ادھار / بل (Udhaar Entry)',
+        navRecovery: 'رقم کی وصولی (Recovery)',
+        navCustomers: 'گاہک اور کھاتہ (Customers)',
+        navProducts: 'سامان اور اسٹاک (Products)',
+        navReports: 'رپورٹس (Reports & PDF)',
+        navSettings: 'بیک اپ اور سیٹنگز (Backup)',
+        offlineSaved: 'آف لائن محفوظ شدہ',
+        openDeskQuickBtn: 'کھلے گاہک (Open Desk)',
+        openDeskTitle: 'آج کے کھلے گاہک — بار بار آنے والے دکانداروں کا لائیو سیکشن',
+        openDeskDesc: 'جو دکاندار یا درزی دن میں بار بار نلکی میچ کرنے یا چھوٹا سامان لینے آتے ہیں، ان کا کھاتہ یہاں کھلا رکھیں اور ہر وزٹ کی انٹری فوراً شامل کریں۔',
+        pinCustomerBtn: 'سیکشن کھولیں (Open)',
+        quickUdhaarBtn: 'نیا ادھار درج کریں',
+        quickRecoveryBtn: 'وصولی درج کریں',
+        kpiTodaySales: 'آج کی کل فروخت',
+        kpiTodayUdhaar: 'آج کا کل ادھار',
+        kpiTodayRecovery: 'آج کی کل وصولی',
+        kpiTotalOutstanding: 'مجموعی بقایا ادھار',
+        kpiTotalCustomers: 'کل گاہک',
+        topUdhaarTitle: 'سب سے زیادہ ادھار والے گاہک',
+        viewAll: 'سب دیکھیں',
+        todayTxTitle: 'آج کی لین دین (Today\'s Transactions)',
+        thCustomer: 'گاہک',
+        thType: 'تفصیل / نوعیت',
+        thAmount: 'رقم',
+        thStatus: 'بقایا / طریقہ',
+        udhaarFormTitle: 'ادھار / سامان فروخت کی انٹری',
+        newCustomerBtn: 'نیا گاہک',
+        labelDate: 'تاریخ (Date)',
+        labelSelectCustomer: 'گاہک منتخب کریں (Customer)',
+        labelSelectProduct: 'سامان کا نام (Product)',
+        labelUnit: 'یونٹ (Unit)',
+        labelQty: 'مقدار (Quantity)',
+        labelUnitPrice: 'فی یونٹ قیمت (Rs.)',
+        labelTotalPrice: 'کل قیمت (Total)',
+        labelReceivedUpfront: 'نقد وصول شدہ رقم (Received Rs.)',
+        labelRemainingUdhaar: 'بقایا ادھار رقم (Remaining Udhaar)',
+        labelNotes: 'اضافی نوٹس (Notes)',
+        saveUdhaarBtn: 'ادھار محفوظ کریں (Save Entry)',
+        recentUdhaarTitle: 'حالیہ ادھار انٹریاں',
+        recoveryFormTitle: 'گاہک سے رقم کی وصولی (Payment Recovery)',
+        currentBalanceLabel: 'موجودہ بقایا ادھار:',
+        fullBalanceBtn: 'مکمل رقم بھریں',
+        labelRecoveryAmount: 'وصول شدہ رقم (Amount Rs.)',
+        labelPaymentMethod: 'ادائیگی کا طریقہ (Method)',
+        saveRecoveryBtn: 'وصولی محفوظ کریں (Save Payment)',
+        recentPaymentsTitle: 'حالیہ وصولیاں (Recent Recoveries)',
+        addNewCustomerBtn: 'نیا گاہک شامل کریں',
+        thCustomerName: 'گاہک کا نام',
+        thPhone: 'موبائل نمبر',
+        thTotalUdhaar: 'کل ادھار',
+        thTotalReceived: 'کل وصولی',
+        thBalance: 'باقی رقم',
+        thWhatsApp: 'واٹس ایپ ریمنڈر',
+        thActions: 'عمل',
+        productListTitle: 'سلائی لوازمات کی فہرست (Product List)',
+        addProductBtn: 'نئی چیز شامل کریں',
+        thProductName: 'سامان کا نام',
+        thUnit: 'یونٹ',
+        thBuyPrice: 'خرید قیمت',
+        thSellPrice: 'فروخت قیمت',
+        thStock: 'موجودہ اسٹاک',
+        unitsTitle: 'پیمائش کے یونٹس (Units)',
+        backupTitle: 'ڈیٹا بیک اپ اور ریسٹور (Backup & Restore)',
+        backupDesc: 'آپ کا تمام ڈیٹا خودکار طور پر آپ کے کمپیوٹر/براؤزر میں آف لائن محفوظ ہوتا رہتا ہے۔ مزید حفاظت کے لیے آپ کسی بھی وقت بیک اپ فائل ڈاؤن لوڈ کر سکتے ہیں۔',
+        downloadBackupBtn: 'بیک اپ ڈاؤن لوڈ کریں',
+        restoreBackupBtn: 'بیک اپ اپ لوڈ کریں',
+        securityTitle: 'لاگ ان پاس ورڈ تبدیل کریں'
+      },
+      en: {
+        appSubtitle: 'Udhaar & Customer Ledger Management System',
+        usernameLabel: 'Username',
+        passwordLabel: 'Password',
+        loginBtn: 'Login to System',
+        defaultCreds: 'Default Login:',
+        shortTag: 'Udhaar & Ledger System',
+        shopSub: 'Tailoring & Garment Accessories',
+        navDashboard: 'Dashboard',
+        navOpenDesk: 'Open Customer Desk',
+        navUdhaar: 'New Udhaar / Sale Entry',
+        navRecovery: 'Payment Recovery',
+        navCustomers: 'Customers & Ledger',
+        navProducts: 'Products & Stock',
+        navReports: 'Reports (PDF & Excel)',
+        navSettings: 'Backup & Settings',
+        offlineSaved: 'Saved Offline',
+        openDeskQuickBtn: 'Open Customer Desk',
+        openDeskTitle: 'Today\'s Open Customers — Live Desk for Repeat Shopkeepers',
+        openDeskDesc: 'Keep accounts open for shopkeepers or tailors who visit multiple times a day (e.g., matching Nal Ki or picking small items) and log every visit in real time.',
+        pinCustomerBtn: 'Open Section',
+        quickUdhaarBtn: 'New Udhaar Entry',
+        quickRecoveryBtn: 'Receive Payment',
+        kpiTodaySales: 'Today\'s Total Sales',
+        kpiTodayUdhaar: 'Today\'s Total Udhaar',
+        kpiTodayRecovery: 'Today\'s Recovery',
+        kpiTotalOutstanding: 'Total Outstanding Udhaar',
+        kpiTotalCustomers: 'Total Customers',
+        topUdhaarTitle: 'Top Udhaar Customers',
+        viewAll: 'View All',
+        todayTxTitle: 'Today\'s Transactions',
+        thCustomer: 'Customer',
+        thType: 'Description / Type',
+        thAmount: 'Amount',
+        thStatus: 'Balance / Method',
+        udhaarFormTitle: 'Udhaar / Product Sale Entry',
+        newCustomerBtn: 'New Customer',
+        labelDate: 'Date',
+        labelSelectCustomer: 'Select Customer',
+        labelSelectProduct: 'Select Product',
+        labelUnit: 'Unit',
+        labelQty: 'Quantity',
+        labelUnitPrice: 'Unit Price (Rs.)',
+        labelTotalPrice: 'Total Price (Rs.)',
+        labelReceivedUpfront: 'Upfront Cash Received (Rs.)',
+        labelRemainingUdhaar: 'Remaining Udhaar (Rs.)',
+        labelNotes: 'Additional Notes',
+        saveUdhaarBtn: 'Save Udhaar Entry',
+        recentUdhaarTitle: 'Recent Udhaar Entries',
+        recoveryFormTitle: 'Customer Payment Recovery',
+        currentBalanceLabel: 'Current Outstanding Balance:',
+        fullBalanceBtn: 'Fill Full Balance',
+        labelRecoveryAmount: 'Received Amount (Rs.)',
+        labelPaymentMethod: 'Payment Method',
+        saveRecoveryBtn: 'Save Payment Recovery',
+        recentPaymentsTitle: 'Recent Payment Recoveries',
+        addNewCustomerBtn: 'Add New Customer',
+        thCustomerName: 'Customer Name',
+        thPhone: 'Mobile Number',
+        thTotalUdhaar: 'Total Udhaar',
+        thTotalReceived: 'Total Received',
+        thBalance: 'Remaining Balance',
+        thWhatsApp: 'WhatsApp Reminders',
+        thActions: 'Actions',
+        productListTitle: 'Tailoring Accessories List',
+        addProductBtn: 'Add New Product',
+        thProductName: 'Product Name',
+        thUnit: 'Unit',
+        thBuyPrice: 'Purchase Price',
+        thSellPrice: 'Selling Price',
+        thStock: 'Current Stock',
+        unitsTitle: 'Measurement Units',
+        backupTitle: 'Data Backup & Restore',
+        backupDesc: 'All your records are automatically saved offline in your browser storage. You can download a JSON backup file anytime for extra safety.',
+        downloadBackupBtn: 'Download Backup File',
+        restoreBackupBtn: 'Restore Backup File',
+        securityTitle: 'Change Login Credentials'
+      }
+    };
+
+    // Helper: Get Today's YYYY-MM-DD
+    function getTodayStr() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    // Default Initial Seed Data
+    function getInitialSeedData() {
+      const today = getTodayStr();
+      return {
+        lang: 'ur',
+        auth: { username: 'admin', password: '1234', loggedIn: false },
+        lastBackup: new Date().toLocaleString(),
+        openCustomerIds: ['c1', 'c2'],
+        units: [
+          'فی پیس (Piece)',
+          'میٹر (Meter)',
+          'گز (Yard)',
+          'رول (Roll)',
+          'درجن (Dozen)',
+          'پیکٹ (Packet)'
+        ],
+        products: [
+          { id: 'p1', name: 'نلکی (Nal Ki)', unit: 'فی پیس (Piece)', buyPrice: 25, sellPrice: 40, stock: 250 },
+          { id: 'p2', name: 'بٹن (Buttons)', unit: 'درجن (Dozen)', buyPrice: 40, sellPrice: 70, stock: 120 },
+          { id: 'p3', name: 'لیس (Lace)', unit: 'گز (Yard)', buyPrice: 50, sellPrice: 80, stock: 300 },
+          { id: 'p4', name: 'الاسٹک (Elastic)', unit: 'رول (Roll)', buyPrice: 220, sellPrice: 320, stock: 45 },
+          { id: 'p5', name: 'پیکو دھاگہ (Pico Thread)', unit: 'رول (Roll)', buyPrice: 150, sellPrice: 220, stock: 60 },
+          { id: 'p6', name: 'اوورلاک کون (Overlock Cone)', unit: 'فی پیس (Piece)', buyPrice: 180, sellPrice: 250, stock: 80 },
+          { id: 'p7', name: 'بکرم (Buckram)', unit: 'میٹر (Meter)', buyPrice: 90, sellPrice: 140, stock: 150 },
+          { id: 'p8', name: 'بان (Ban)', unit: 'فی پیس (Piece)', buyPrice: 20, sellPrice: 35, stock: 200 },
+          { id: 'p9', name: 'کالر (Collar)', unit: 'فی پیس (Piece)', buyPrice: 30, sellPrice: 50, stock: 180 },
+          { id: 'p10', name: 'زپ (Zipper)', unit: 'فی پیس (Piece)', buyPrice: 15, sellPrice: 30, stock: 220 }
+        ],
+        customers: [
+          { id: 'c1', name: 'ماسٹر محمد اسلم', phone: '03001234567', address: 'مین درزی مارکیٹ، دکان نمبر 4', notes: 'دن میں بار بار نلکی میچ کرنے آتے ہیں' },
+          { id: 'c2', name: 'حاجی عبدالرحمٰن ٹیلرز', phone: '03217654321', address: 'سرگودھا روڈ، قریب مسجد', notes: 'بکرم اور نلکی کے مستقل گاہک' },
+          { id: 'c3', name: 'عمران فیشن بوتیک', phone: '03459876543', address: 'مدینہ بازار، گلی نمبر 2', notes: 'لیس اور بٹن تھوک میں لیتے ہیں' }
+        ],
+        udhaarEntries: [
+          {
+            id: 'u1',
+            date: today,
+            time: '09:30 AM',
+            customerId: 'c1',
+            productId: 'p1',
+            productName: 'نلکی (Nal Ki)',
+            unit: 'فی پیس (Piece)',
+            qty: 10,
+            unitPrice: 40,
+            totalPrice: 400,
+            receivedAmount: 0,
+            remainingAmount: 400,
+            notes: 'صبح نلکی میچنگ وزٹ 1'
+          },
+          {
+            id: 'u1b',
+            date: today,
+            time: '01:15 PM',
+            customerId: 'c1',
+            productId: 'p1',
+            productName: 'نلکی (Nal Ki)',
+            unit: 'فی پیس (Piece)',
+            qty: 10,
+            unitPrice: 40,
+            totalPrice: 400,
+            receivedAmount: 300,
+            remainingAmount: 100,
+            notes: 'دوپہر نلکی میچنگ وزٹ 2'
+          },
+          {
+            id: 'u2',
+            date: today,
+            time: '11:00 AM',
+            customerId: 'c2',
+            productId: 'p7',
+            productName: 'بکرم (Buckram)',
+            unit: 'میٹر (Meter)',
+            qty: 15,
+            unitPrice: 140,
+            totalPrice: 2100,
+            receivedAmount: 0,
+            remainingAmount: 2100,
+            notes: 'کالر اور کف بکرم'
+          },
+          {
+            id: 'u3',
+            date: today,
+            time: '03:20 PM',
+            customerId: 'c3',
+            productId: 'p3',
+            productName: 'لیس (Lace)',
+            unit: 'گز (Yard)',
+            qty: 25,
+            unitPrice: 80,
+            totalPrice: 2000,
+            receivedAmount: 500,
+            remainingAmount: 1500,
+            notes: 'فینسی گوٹا لیس'
+          }
+        ],
+        payments: [
+          {
+            id: 'pay1',
+            date: today,
+            customerId: 'c2',
+            amount: 600,
+            method: 'Cash',
+            notes: 'جزوی نقد وصولی'
+          }
+        ]
+      };
+    }
+
+    let db = loadDatabase();
+    if (!Array.isArray(db.openCustomerIds)) db.openCustomerIds = [];
+    let currentView = 'dashboard';
+    let currentReportTab = 'daily';
+    let activeWaCustomerId = null;
+    let activeWaType = 'udhaar';
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {
+        console.error('Failed to load database:', e);
+      }
+      const seed = getInitialSeedData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveDatabase() {
+      db.lastBackup = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      const el = document.getElementById('last-saved-time');
+      if (el) el.textContent = db.lastBackup;
+      const setEl = document.getElementById('settings-backup-time');
+      if (setEl) setEl.textContent = new Date().toLocaleString();
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : 'bg-sky-800 text-white border-s-4 border-sky-300';
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2.5 transition-all duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-sky-200'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    // Format Currency
+    function formatRs(num) {
+      const val = Number(num || 0);
+      return 'Rs. ' + val.toLocaleString('en-PK', { maximumFractionDigits: 2 });
+    }
+
+    // Customer Financial Summary Calculator
+    function getCustomerSummary(customerId) {
+      const entries = db.udhaarEntries.filter(u => u.customerId === customerId);
+      const pays = db.payments.filter(p => p.customerId === customerId);
+
+      const totalSales = entries.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
+      const upfrontReceived = entries.reduce((sum, item) => sum + Number(item.receivedAmount || 0), 0);
+      const recoveryReceived = pays.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+      const totalReceived = upfrontReceived + recoveryReceived;
+      const remainingBalance = Math.max(0, totalSales - totalReceived);
+
+      return {
+        totalUdhaar: totalSales,
+        totalReceived,
+        remainingBalance
+      };
+    }
+
+    // Language Switching
+    function applyLanguage() {
+      const lang = db.lang || 'ur';
+      const html = document.documentElement;
+      html.setAttribute('lang', lang);
+      html.setAttribute('dir', lang === 'ur' ? 'rtl' : 'ltr');
+
+      const switchLabel = lang === 'ur' ? 'English' : 'اردو';
+      document.getElementById('login-lang-btn').textContent = switchLabel;
+      document.querySelectorAll('.lang-switch-text').forEach(el => el.textContent = switchLabel);
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+    }
+
+    function toggleLanguage() {
+      db.lang = db.lang === 'ur' ? 'en' : 'ur';
+      saveDatabase();
+      applyLanguage();
+      refreshAllViews();
+    }
+
+    // Authentication: Supabase email/password (replaces the old local admin/1234 login)
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const submitBtn = this.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-60');
+      errBox.classList.add('hidden');
+      try {
+        if (!navigator.onLine) throw new Error('لاگ اِن کے لیے پہلی بار انٹرنیٹ درکار ہے۔');
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (!data.session) throw new Error('لاگ اِن سیشن نہیں ملا۔ دوبارہ کوشش کریں۔');
+        showApp();
+      } catch (error) {
+        errBox.textContent = error.message || 'ای میل یا پاس ورڈ درست نہیں۔';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-60');
+      }
+    });
+
+    function showApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('udhaar-date').value = getTodayStr();
+      document.getElementById('recovery-date').value = getTodayStr();
+      document.getElementById('current-date-display').textContent = new Date().toLocaleDateString('en-GB', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      refreshAllViews();
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    // Sidebar & Navigation
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      const isClosed = sb.classList.contains('translate-x-full') || sb.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sb.classList.remove('translate-x-full', '-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        if (db.lang === 'ur') sb.classList.add('translate-x-full');
+        else sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function navigate(viewName) {
+      currentView = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.getAttribute('data-nav') === viewName) {
+          btn.className = 'nav-item w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-bold transition bg-sky-600 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition text-sky-900 hover:bg-sky-50';
+        }
+      });
+
+      const titleMap = {
+        dashboard: 'navDashboard',
+        'open-desk': 'navOpenDesk',
+        udhaar: 'navUdhaar',
+        recovery: 'navRecovery',
+        customers: 'navCustomers',
+        products: 'navProducts',
+        reports: 'navReports',
+        settings: 'navSettings'
+      };
+      const pageTitle = document.getElementById('page-title');
+      pageTitle.setAttribute('data-i18n', titleMap[viewName]);
+      pageTitle.textContent = I18N[db.lang][titleMap[viewName]];
+
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!bd.classList.contains('hidden')) toggleSidebar();
+
+      refreshAllViews();
+    }
+
+    // Refresh All Data Views
+    function refreshAllViews() {
+      populateDropdowns();
+      renderOpenDesk();
+      renderDashboard();
+      renderRecentUdhaar();
+      renderRecentRecoveries();
+      renderCustomersTable();
+      renderProductsAndUnits();
+      if (currentView === 'reports') renderReport();
+      document.getElementById('last-saved-time').textContent = db.lastBackup || '--:--';
+      document.getElementById('settings-backup-time').textContent = db.lastBackup || '--';
+    }
+
+    function populateDropdowns() {
+      const custOptions = db.customers.map(c => {
+        const bal = getCustomerSummary(c.id).remainingBalance;
+        return `<option value="${c.id}">${c.name} (${c.phone}) — بقایا: Rs. ${bal}</option>`;
+      }).join('');
+
+      const deskSelect = document.getElementById('open-desk-customer-select');
+      if (deskSelect) {
+        const prevDeskCust = deskSelect.value;
+        deskSelect.innerHTML = db.customers.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+        if (prevDeskCust && db.customers.some(c => c.id === prevDeskCust)) deskSelect.value = prevDeskCust;
+      }
+
+      const udhaarCust = document.getElementById('udhaar-customer');
+      const prevUdhaarCust = udhaarCust.value;
+      udhaarCust.innerHTML = custOptions;
+      if (prevUdhaarCust && db.customers.some(c => c.id === prevUdhaarCust)) udhaarCust.value = prevUdhaarCust;
+
+      const recCust = document.getElementById('recovery-customer');
+      const prevRecCust = recCust.value;
+      recCust.innerHTML = custOptions;
+      if (prevRecCust && db.customers.some(c => c.id === prevRecCust)) recCust.value = prevRecCust;
+      onRecoveryCustomerChange();
+
+      const prodSelect = document.getElementById('udhaar-product');
+      const prevProd = prodSelect.value;
+      prodSelect.innerHTML = db.products.map(p =>
+        `<option value="${p.id}">${p.name} — Rs. ${p.sellPrice} (${p.stock} ${p.unit})</option>`
+      ).join('');
+      if (prevProd && db.products.some(p => p.id === prevProd)) prodSelect.value = prevProd;
+      onUdhaarProductChange();
+
+      const unitSelect = document.getElementById('prod-unit');
+      unitSelect.innerHTML = db.units.map(u => `<option value="${u}">${u}</option>`).join('');
+    }
+
+    // =========================================================
+    // OPEN CUSTOMER DESK (کھلا کسٹمر سیکشن)
+    // =========================================================
+    function pinCustomerToDesk(customerId = null, switchToDesk = false) {
+      const cid = customerId || document.getElementById('open-desk-customer-select')?.value;
+      if (!cid) return;
+      if (!db.openCustomerIds.includes(cid)) {
+        db.openCustomerIds.unshift(cid);
+        saveDatabase();
+        showToast('گاہک کا سیکشن کھلا رکھ دیا گیا ہے!');
+      }
+      if (switchToDesk) {
+        navigate('open-desk');
+      } else {
+        renderOpenDesk();
+      }
+    }
+
+    function unpinCustomerFromDesk(customerId) {
+      db.openCustomerIds = db.openCustomerIds.filter(id => id !== customerId);
+      saveDatabase();
+      renderOpenDesk();
+      showToast('سیکشن بند کر دیا گیا۔');
+    }
+
+    function recalcDeskCardTotal(cid) {
+      const qty = parseFloat(document.getElementById(`desk-qty-${cid}`)?.value) || 0;
+      const price = parseFloat(document.getElementById(`desk-price-${cid}`)?.value) || 0;
+      const rec = parseFloat(document.getElementById(`desk-rec-${cid}`)?.value) || 0;
+      const total = Math.round(qty * price * 100) / 100;
+      const rem = Math.max(0, Math.round((total - rec) * 100) / 100);
+      const totalEl = document.getElementById(`desk-total-${cid}`);
+      const remEl = document.getElementById(`desk-rem-${cid}`);
+      if (totalEl) totalEl.textContent = formatRs(total);
+      if (remEl) remEl.textContent = formatRs(rem);
+    }
+
+    function onDeskProductChange(cid) {
+      const prodId = document.getElementById(`desk-prod-${cid}`)?.value;
+      const prod = db.products.find(p => p.id === prodId);
+      if (prod) {
+        const priceInput = document.getElementById(`desk-price-${cid}`);
+        if (priceInput) priceInput.value = prod.sellPrice;
+        recalcDeskCardTotal(cid);
+      }
+    }
+
+    function addDeskQuickEntry(cid, event) {
+      event.preventDefault();
+      const prodId = document.getElementById(`desk-prod-${cid}`)?.value;
+      const prod = db.products.find(p => p.id === prodId);
+      const qty = parseFloat(document.getElementById(`desk-qty-${cid}`)?.value) || 0;
+      const unitPrice = parseFloat(document.getElementById(`desk-price-${cid}`)?.value) || 0;
+      const receivedAmount = parseFloat(document.getElementById(`desk-rec-${cid}`)?.value) || 0;
+      const notes = (document.getElementById(`desk-notes-${cid}`)?.value || '').trim();
+
+      if (!prod || qty <= 0) {
+        showToast('براہ کرم درست مقدار درج کریں۔', 'error');
+        return;
+      }
+
+      const totalPrice = Math.round(qty * unitPrice * 100) / 100;
+      const remainingAmount = Math.max(0, Math.round((totalPrice - receivedAmount) * 100) / 100);
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      db.udhaarEntries.unshift({
+        id: 'u_' + Date.now(),
+        date: getTodayStr(),
+        time: timeStr,
+        customerId: cid,
+        productId: prod.id,
+        productName: prod.name,
+        unit: prod.unit,
+        qty,
+        unitPrice,
+        totalPrice,
+        receivedAmount,
+        remainingAmount,
+        notes: notes || 'روزانہ وزٹ انٹری'
+      });
+
+      prod.stock = Math.max(0, Math.round((Number(prod.stock) - qty) * 100) / 100);
+      saveDatabase();
+      showToast(`${prod.name} (${qty} ${prod.unit}) کھاتے میں شامل کر دیا گیا!`);
+      refreshAllViews();
+    }
+
+    function quickCollectDeskPayment(cid) {
+      const amtInput = document.getElementById(`desk-pay-amt-${cid}`);
+      const methodSelect = document.getElementById(`desk-pay-method-${cid}`);
+      const amount = parseFloat(amtInput?.value) || 0;
+      const method = methodSelect?.value || 'Cash';
+
+      if (amount <= 0) {
+        showToast('وصولی کی رقم درج کریں۔', 'error');
+        return;
+      }
+
+      db.payments.unshift({
+        id: 'pay_' + Date.now(),
+        date: getTodayStr(),
+        customerId: cid,
+        amount,
+        method,
+        notes: 'کھلا سیکشن فوری وصولی'
+      });
+
+      saveDatabase();
+      showToast(`Rs. ${amount} وصولی کھاتے میں درج ہو گئی!`);
+      refreshAllViews();
+    }
+
+    function renderOpenDesk() {
+      const countBadge = document.getElementById('nav-open-count');
+      if (countBadge) countBadge.textContent = db.openCustomerIds.length;
+
+      const tabsContainer = document.getElementById('open-desk-tabs');
+      const cardsContainer = document.getElementById('open-desk-cards');
+      if (!tabsContainer || !cardsContainer) return;
+
+      const validOpenIds = db.openCustomerIds.filter(id => db.customers.some(c => c.id === id));
+      if (validOpenIds.length !== db.openCustomerIds.length) {
+        db.openCustomerIds = validOpenIds;
+        saveDatabase();
+      }
+
+      if (validOpenIds.length === 0) {
+        tabsContainer.innerHTML = `<span class="text-xs text-sky-600">ابھی کوئی گاہک اوپن سیکشن میں نہیں ہے۔ اوپر سے کوئی گاہک منتخب کر کے "سیکشن کھولیں" دبائیں۔</span>`;
+        cardsContainer.innerHTML = `
+          <div class="bg-white rounded-2xl border border-sky-200 p-8 text-center space-y-2">
+            <i class="fa-solid fa-user-plus text-3xl text-sky-400"></i>
+            <p class="font-bold text-sky-950">کوئی کھلا کسٹمر سیکشن موجود نہیں</p>
+            <p class="text-xs text-sky-600">بار بار آنے والے دکاندار کا نام منتخب کریں تاکہ اس کا پورا دن کا لاگ کھلا رہے۔</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Quick jump pills
+      tabsContainer.innerHTML = validOpenIds.map(cid => {
+        const cust = db.customers.find(c => c.id === cid);
+        const bal = getCustomerSummary(cid).remainingBalance;
+        return `
+          <a href="#desk-card-${cid}" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold flex items-center gap-2 transition">
+            <i class="fa-solid fa-user text-sky-600"></i>
+            <span>${cust.name}</span>
+            <span class="px-1.5 py-0.5 rounded bg-white text-red-600 border border-sky-100 font-mono" dir="ltr">${formatRs(bal)}</span>
+          </a>
+        `;
+      }).join('');
+
+      const today = getTodayStr();
+      const defaultProd = db.products[0];
+
+      cardsContainer.innerHTML = validOpenIds.map(cid => {
+        const cust = db.customers.find(c => c.id === cid);
+        const summary = getCustomerSummary(cid);
+        const todayCustEntries = db.udhaarEntries.filter(u => u.customerId === cid && u.date === today);
+        const todayCustPayments = db.payments.filter(p => p.customerId === cid && p.date === today);
+        const todayTotalItemsAmount = todayCustEntries.reduce((s, x) => s + Number(x.totalPrice || 0), 0);
+        const todayTotalPaid = todayCustEntries.reduce((s, x) => s + Number(x.receivedAmount || 0), 0)
+          + todayCustPayments.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+        const prodOpts = db.products.map(p =>
+          `<option value="${p.id}">${p.name} (${p.unit} — Rs. ${p.sellPrice})</option>`
+        ).join('');
+
+        const timelineHtml = todayCustEntries.length === 0 && todayCustPayments.length === 0
+          ? `<div class="p-4 text-center text-xs text-sky-600 bg-sky-50/50 rounded-xl border border-sky-100">آج اس گاہک کی ابھی کوئی وزٹ انٹری درج نہیں ہوئی۔</div>`
+          : `
+            <div class="space-y-2 max-h-56 overflow-y-auto pe-1">
+              ${todayCustEntries.map(u => `
+                <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="font-bold text-sky-950">${u.productName}</span>
+                      <span class="px-2 py-0.5 rounded bg-white text-sky-700 border border-sky-200 font-semibold" dir="ltr">${u.qty} ${u.unit} × ${u.unitPrice}</span>
+                      ${u.time ? `<span class="text-[11px] text-sky-500 font-mono">${u.time}</span>` : ''}
+                    </div>
+                    <p class="text-[11px] text-sky-700 mt-0.5">${u.notes || ''}</p>
+                  </div>
+                  <div class="text-end shrink-0">
+                    <div class="font-extrabold text-sky-950" dir="ltr">${formatRs(u.totalPrice)}</div>
+                    <div class="text-[11px] font-bold ${u.remainingAmount > 0 ? 'text-red-600' : 'text-emerald-600'}" dir="ltr">
+                      بقایا: ${formatRs(u.remainingAmount)}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+              ${todayCustPayments.map(p => `
+                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span class="font-bold text-emerald-900"><i class="fa-solid fa-coins me-1"></i> وصولی (${p.method})</span>
+                    <span class="text-[11px] text-emerald-700 block">${p.notes || ''}</span>
+                  </div>
+                  <div class="font-extrabold text-emerald-700" dir="ltr">+ ${formatRs(p.amount)}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+
+        return `
+          <div id="desk-card-${cid}" class="bg-white rounded-2xl shadow-sm border border-sky-200 overflow-hidden">
+            <!-- Customer Header -->
+            <div class="bg-gradient-to-r from-sky-50 to-white px-5 py-4 border-b border-sky-200 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2.5">
+                  <h3 class="text-lg font-extrabold text-sky-950">${cust.name}</h3>
+                  <span class="text-xs font-mono bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full border border-sky-200" dir="ltr">${cust.phone}</span>
+                </div>
+                <p class="text-xs text-sky-700 mt-0.5">${cust.address || ''} ${cust.notes ? '• ' + cust.notes : ''}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openWhatsAppModal('${cid}', 'udhaar')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+                  <i class="fa-brands fa-whatsapp"></i> WhatsApp Reminder
+                </button>
+                <button onclick="openWhatsAppModal('${cid}', 'statement')" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-bold">
+                  Statement
+                </button>
+                <button onclick="openCustomerLedger('${cid}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">
+                  <i class="fa-solid fa-book-open"></i> کھاتہ
+                </button>
+                <button onclick="unpinCustomerFromDesk('${cid}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold" title="Close Section">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Today's Summary Strip for This Customer -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-5 py-3 bg-sky-50/50 border-b border-sky-100 text-xs">
+              <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+                <span class="text-sky-600 block">آج کی کل انٹریز</span>
+                <span class="font-extrabold text-sky-950 text-sm">${todayCustEntries.length} وزٹ (${formatRs(todayTotalItemsAmount)})</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+                <span class="text-sky-600 block">آج اس گاہک سے وصولی</span>
+                <span class="font-extrabold text-emerald-700 text-sm" dir="ltr">${formatRs(todayTotalPaid)}</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-sky-200">
+                <span class="text-sky-600 block">مجموعی کل ادھار</span>
+                <span class="font-extrabold text-sky-950 text-sm" dir="ltr">${formatRs(summary.totalUdhaar)}</span>
+              </div>
+              <div class="bg-white p-2.5 rounded-xl border border-sky-300 bg-sky-50">
+                <span class="text-sky-800 block font-semibold">موجودہ بقایا رقم</span>
+                <span class="font-extrabold text-red-600 text-sm" dir="ltr">${formatRs(summary.remainingBalance)}</span>
+              </div>
+            </div>
+
+            <!-- Quick Repeat Entry Strip + Today's Timeline -->
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- Fast Entry Form -->
+              <div class="lg:col-span-6 space-y-3">
+                <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wide flex items-center gap-1.5">
+                  <i class="fa-solid fa-bolt text-sky-600"></i> فوری نئی انٹری شامل کریں (مثلاً نلکی میچنگ)
+                </h4>
+                <form onsubmit="addDeskQuickEntry('${cid}', event)" class="space-y-3 bg-sky-50/40 p-3.5 rounded-xl border border-sky-200">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-bold text-sky-900 mb-1">سامان</label>
+                      <select id="desk-prod-${cid}" onchange="onDeskProductChange('${cid}')" class="w-full px-2.5 py-2 rounded-lg border border-sky-200 bg-white text-xs font-semibold outline-none focus:ring-2 focus:ring-sky-500">
+                        ${prodOpts}
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[11px] font-bold text-sky-900 mb-1">مقدار</label>
+                        <input type="number" step="0.01" min="0.01" id="desk-qty-${cid}" value="1" oninput="recalcDeskCardTotal('${cid}')" required dir="ltr" class="w-full px-2.5 py-2 rounded-lg border border-sky-200 bg-white text-xs font-bold outline-none" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-sky-900 mb-1">قیمت (Rs.)</label>
+                        <input type="number" step="0.01" min="0" id="desk-price-${cid}" value="${defaultProd ? defaultProd.sellPrice : 0}" oninput="recalcDeskCardTotal('${cid}')" required dir="ltr" class="w-full px-2.5 py-2 rounded-lg border border-sky-200 bg-white text-xs font-bold outline-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block text-[11px] font-bold text-emerald-700 mb-1">نقد وصول (اختیاری)</label>
+                      <input type="number" step="0.01" min="0" id="desk-rec-${cid}" value="0" oninput="recalcDeskCardTotal('${cid}')" dir="ltr" class="w-full px-2.5 py-2 rounded-lg border border-emerald-200 bg-white text-xs font-bold text-emerald-800 outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-sky-900 mb-1">نوٹس (رنگ / نمبر)</label>
+                      <input type="text" id="desk-notes-${cid}" placeholder="مثلاً: نیوی بلیو نلکی" class="w-full px-2.5 py-2 rounded-lg border border-sky-200 bg-white text-xs outline-none" />
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between pt-1 text-xs">
+                    <div>
+                      <span class="text-sky-700">کل:</span>
+                      <strong id="desk-total-${cid}" class="text-sky-950 ms-1" dir="ltr">${formatRs(defaultProd ? defaultProd.sellPrice : 0)}</strong>
+                      <span class="text-sky-700 ms-2">بقایا:</span>
+                      <strong id="desk-rem-${cid}" class="text-red-600 ms-1" dir="ltr">${formatRs(defaultProd ? defaultProd.sellPrice : 0)}</strong>
+                    </div>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+                      <i class="fa-solid fa-plus"></i> شامل کریں
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Quick Payment Strip -->
+                <div class="flex flex-wrap items-center gap-2 bg-emerald-50/50 p-3 rounded-xl border border-emerald-200">
+                  <span class="text-xs font-bold text-emerald-900">فوری وصولی:</span>
+                  <input type="number" step="0.01" min="1" id="desk-pay-amt-${cid}" placeholder="رقم Rs." dir="ltr" class="w-28 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs font-bold outline-none" />
+                  <select id="desk-pay-method-${cid}" class="px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs font-semibold outline-none">
+                    <option value="Cash">Cash</option>
+                    <option value="Bank Transfer">Bank</option>
+                    <option value="EasyPaisa / JazzCash">Wallet</option>
+                  </select>
+                  <button type="button" onclick="quickCollectDeskPayment('${cid}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    وصول کریں
+                  </button>
+                </div>
+              </div>
+
+              <!-- Today's Day Log for This Customer -->
+              <div class="lg:col-span-6 space-y-2">
+                <h4 class="text-xs font-extrabold text-sky-900 uppercase tracking-wide flex items-center justify-between">
+                  <span><i class="fa-solid fa-list-check text-sky-600 me-1"></i> آج کی کل انٹریز (${cust.name})</span>
+                  <span class="text-sky-600 font-mono">${today}</span>
+                </h4>
+                ${timelineHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // DASHBOARD RENDERING
+    // =========================================================
+    function renderDashboard() {
+      const today = getTodayStr();
+      const todayUdhaarList = db.udhaarEntries.filter(u => u.date === today);
+      const todayPayments = db.payments.filter(p => p.date === today);
+
+      const todaySales = todayUdhaarList.reduce((s, u) => s + Number(u.totalPrice || 0), 0);
+      const todayUdhaar = todayUdhaarList.reduce((s, u) => s + Number(u.remainingAmount || 0), 0);
+      const todayUpfront = todayUdhaarList.reduce((s, u) => s + Number(u.receivedAmount || 0), 0);
+      const todayRecovery = todayUpfront + todayPayments.reduce((s, p) => s + Number(p.amount || 0), 0);
+
+      let totalOutstanding = 0;
+      const customerBalances = db.customers.map(c => {
+        const summary = getCustomerSummary(c.id);
+        totalOutstanding += summary.remainingBalance;
+        return { ...c, ...summary };
+      });
+
+      document.getElementById('kpi-today-sales').textContent = formatRs(todaySales);
+      document.getElementById('kpi-today-udhaar').textContent = formatRs(todayUdhaar);
+      document.getElementById('kpi-today-recovery').textContent = formatRs(todayRecovery);
+      document.getElementById('kpi-total-outstanding').textContent = formatRs(totalOutstanding);
+      document.getElementById('kpi-total-customers').textContent = db.customers.length;
+
+      const topCustomers = customerBalances
+        .filter(c => c.remainingBalance > 0)
+        .sort((a, b) => b.remainingBalance - a.remainingBalance)
+        .slice(0, 5);
+
+      const topContainer = document.getElementById('dashboard-top-customers');
+      if (topCustomers.length === 0) {
+        topContainer.innerHTML = `<div class="p-6 text-center text-sky-500 text-sm">کوئی بقایا ادھار موجود نہیں ہے۔</div>`;
+      } else {
+        topContainer.innerHTML = topCustomers.map(c => `
+          <div class="p-4 flex items-center justify-between gap-3 hover:bg-sky-50/70 transition">
+            <div class="min-w-0">
+              <button onclick="openCustomerLedger('${c.id}')" class="font-bold text-sky-950 hover:text-sky-600 text-sm truncate block text-start">
+                ${c.name}
+              </button>
+              <span class="text-xs text-sky-600 font-mono" dir="ltr">${c.phone}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-extrabold text-red-600 text-sm" dir="ltr">${formatRs(c.remainingBalance)}</span>
+              <button onclick="pinCustomerToDesk('${c.id}', true)" class="w-8 h-8 rounded-lg bg-sky-100 hover:bg-sky-600 text-sky-700 hover:text-white flex items-center justify-center transition" title="Open Customer Desk">
+                <i class="fa-solid fa-user-clock"></i>
+              </button>
+              <button onclick="openWhatsAppModal('${c.id}', 'udhaar')" class="w-8 h-8 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center transition" title="WhatsApp Reminder">
+                <i class="fa-brands fa-whatsapp"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const combinedToday = [
+        ...todayUdhaarList.map(u => {
+          const cust = db.customers.find(c => c.id === u.customerId);
+          return {
+            customer: cust ? cust.name : 'Unknown',
+            desc: `${u.productName} (${u.qty} ${u.unit})`,
+            amount: formatRs(u.totalPrice),
+            badge: u.remainingAmount > 0
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-900 border border-sky-200" dir="ltr">ادھار: ${formatRs(u.remainingAmount)}</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">نقد مکمل</span>`
+          };
+        }),
+        ...todayPayments.map(p => {
+          const cust = db.customers.find(c => c.id === p.customerId);
+          return {
+            customer: cust ? cust.name : 'Unknown',
+            desc: `رقم کی وصولی (${p.method})`,
+            amount: `<span class="text-emerald-600 font-bold">${formatRs(p.amount)}</span>`,
+            badge: `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">وصولی</span>`
+          };
+        })
+      ];
+
+      document.getElementById('today-tx-count').textContent = combinedToday.length;
+      const txBody = document.getElementById('dashboard-today-tx');
+      if (combinedToday.length === 0) {
+        txBody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-sky-500">آج کوئی لین دین درج نہیں ہوئی۔</td></tr>`;
+      } else {
+        txBody.innerHTML = combinedToday.map(tx => `
+          <tr class="hover:bg-sky-50/70">
+            <td class="px-4 py-3 font-bold text-sky-950">${tx.customer}</td>
+            <td class="px-4 py-3 text-sky-800">${tx.desc}</td>
+            <td class="px-4 py-3 font-bold" dir="ltr">${tx.amount}</td>
+            <td class="px-4 py-3">${tx.badge}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // =========================================================
+    // UDHAAR ENTRY LOGIC
+    // =========================================================
+    function onUdhaarProductChange() {
+      const prodId = document.getElementById('udhaar-product').value;
+      const prod = db.products.find(p => p.id === prodId);
+      if (prod) {
+        document.getElementById('udhaar-unit').value = prod.unit;
+        document.getElementById('udhaar-price').value = prod.sellPrice;
+        calculateUdhaarTotals();
+      }
+    }
+
+    function calculateUdhaarTotals() {
+      const qty = parseFloat(document.getElementById('udhaar-qty').value) || 0;
+      const price = parseFloat(document.getElementById('udhaar-price').value) || 0;
+      const total = Math.round((qty * price) * 100) / 100;
+      document.getElementById('udhaar-total').value = total;
+
+      const received = parseFloat(document.getElementById('udhaar-received').value) || 0;
+      const remaining = Math.max(0, Math.round((total - received) * 100) / 100);
+      document.getElementById('udhaar-remaining').value = remaining;
+    }
+
+    document.getElementById('udhaar-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const date = document.getElementById('udhaar-date').value;
+      const customerId = document.getElementById('udhaar-customer').value;
+      const productId = document.getElementById('udhaar-product').value;
+      const prod = db.products.find(p => p.id === productId);
+      const qty = parseFloat(document.getElementById('udhaar-qty').value) || 0;
+      const unitPrice = parseFloat(document.getElementById('udhaar-price').value) || 0;
+      const totalPrice = parseFloat(document.getElementById('udhaar-total').value) || 0;
+      const receivedAmount = parseFloat(document.getElementById('udhaar-received').value) || 0;
+      const remainingAmount = Math.max(0, totalPrice - receivedAmount);
+      const notes = document.getElementById('udhaar-notes').value.trim();
+
+      if (!customerId || !prod || qty <= 0) {
+        showToast('براہ کرم درست تفصیلات درج کریں۔', 'error');
+        return;
+      }
+
+      const entry = {
+        id: 'u_' + Date.now(),
+        date,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        customerId,
+        productId: prod.id,
+        productName: prod.name,
+        unit: prod.unit,
+        qty,
+        unitPrice,
+        totalPrice,
+        receivedAmount,
+        remainingAmount,
+        notes
+      };
+
+      prod.stock = Math.max(0, Math.round((Number(prod.stock) - qty) * 100) / 100);
+
+      db.udhaarEntries.unshift(entry);
+      saveDatabase();
+
+      document.getElementById('udhaar-qty').value = 1;
+      document.getElementById('udhaar-received').value = 0;
+      document.getElementById('udhaar-notes').value = '';
+      calculateUdhaarTotals();
+
+      showToast('ادھار انٹری کامیابی سے محفوظ ہو گئی!');
+      refreshAllViews();
+    });
+
+    function renderRecentUdhaar() {
+      const container = document.getElementById('recent-udhaar-list');
+      const items = db.udhaarEntries.slice(0, 15);
+      if (items.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sky-500 text-sm">کوئی ادھار انٹری موجود نہیں۔</div>`;
+        return;
+      }
+      container.innerHTML = items.map(u => {
+        const cust = db.customers.find(c => c.id === u.customerId);
+        return `
+          <div class="p-4 hover:bg-sky-50/70 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sky-950 text-sm">${cust ? cust.name : 'Unknown'}</span>
+                <span class="text-[11px] text-sky-500 font-mono">${u.date}</span>
+              </div>
+              <p class="text-xs text-sky-800 mt-0.5">${u.productName} — ${u.qty} ${u.unit} × ${u.unitPrice}</p>
+              ${u.notes ? `<p class="text-[11px] text-sky-600 mt-0.5">${u.notes}</p>` : ''}
+            </div>
+            <div class="text-end shrink-0">
+              <div class="font-extrabold text-sky-950 text-sm" dir="ltr">${formatRs(u.totalPrice)}</div>
+              <div class="text-xs font-bold ${u.remainingAmount > 0 ? 'text-red-600' : 'text-emerald-600'}" dir="ltr">
+                بقایا: ${formatRs(u.remainingAmount)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // PAYMENT RECOVERY LOGIC
+    // =========================================================
+    function onRecoveryCustomerChange() {
+      const cid = document.getElementById('recovery-customer').value;
+      if (!cid) return;
+      const summary = getCustomerSummary(cid);
+      document.getElementById('recovery-current-balance').textContent = formatRs(summary.remainingBalance);
+    }
+
+    function fillFullRecoveryBalance() {
+      const cid = document.getElementById('recovery-customer').value;
+      if (!cid) return;
+      const summary = getCustomerSummary(cid);
+      document.getElementById('recovery-amount').value = summary.remainingBalance;
+    }
+
+    document.getElementById('recovery-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const date = document.getElementById('recovery-date').value;
+      const customerId = document.getElementById('recovery-customer').value;
+      const amount = parseFloat(document.getElementById('recovery-amount').value) || 0;
+      const method = document.getElementById('recovery-method').value;
+      const notes = document.getElementById('recovery-notes').value.trim();
+
+      if (!customerId || amount <= 0) {
+        showToast('براہ کرم درست رقم درج کریں۔', 'error');
+        return;
+      }
+
+      db.payments.unshift({
+        id: 'pay_' + Date.now(),
+        date,
+        customerId,
+        amount,
+        method,
+        notes
+      });
+
+      saveDatabase();
+      document.getElementById('recovery-amount').value = '';
+      document.getElementById('recovery-notes').value = '';
+      showToast('رقم کی وصولی محفوظ ہو گئی اور بقایا کم کر دیا گیا!');
+      refreshAllViews();
+    });
+
+    function renderRecentRecoveries() {
+      const container = document.getElementById('recent-recovery-list');
+      if (db.payments.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sky-500 text-sm">کوئی وصولی ریکارڈ نہیں ہے۔</div>`;
+        return;
+      }
+      container.innerHTML = db.payments.slice(0, 15).map(p => {
+        const cust = db.customers.find(c => c.id === p.customerId);
+        return `
+          <div class="p-4 hover:bg-sky-50/70 flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sky-950 text-sm">${cust ? cust.name : 'Unknown'}</span>
+                <span class="text-[11px] text-sky-500 font-mono">${p.date}</span>
+              </div>
+              <p class="text-xs text-sky-700 mt-0.5">${p.method} ${p.notes ? '— ' + p.notes : ''}</p>
+            </div>
+            <div class="font-extrabold text-emerald-600 text-sm" dir="ltr">+ ${formatRs(p.amount)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // CUSTOMER MANAGEMENT & LEDGER
+    // =========================================================
+    function openCustomerModal(customerId = null) {
+      const modal = document.getElementById('customer-modal');
+      if (customerId) {
+        const c = db.customers.find(x => x.id === customerId);
+        document.getElementById('customer-modal-title').textContent = 'گاہک کی معلومات میں ترمیم';
+        document.getElementById('cust-id').value = c.id;
+        document.getElementById('cust-name').value = c.name;
+        document.getElementById('cust-phone').value = c.phone;
+        document.getElementById('cust-address').value = c.address || '';
+        document.getElementById('cust-notes').value = c.notes || '';
+      } else {
+        document.getElementById('customer-modal-title').textContent = 'نیا گاہک شامل کریں';
+        document.getElementById('customer-form').reset();
+        document.getElementById('cust-id').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('customer-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('cust-id').value;
+      const name = document.getElementById('cust-name').value.trim();
+      const phone = document.getElementById('cust-phone').value.trim();
+      const address = document.getElementById('cust-address').value.trim();
+      const notes = document.getElementById('cust-notes').value.trim();
+
+      if (id) {
+        const idx = db.customers.findIndex(c => c.id === id);
+        if (idx > -1) {
+          db.customers[idx] = { ...db.customers[idx], name, phone, address, notes };
+        }
+        showToast('گاہک کا ریکارڈ اپ ڈیٹ ہو گیا!');
+      } else {
+        const newCust = { id: 'c_' + Date.now(), name, phone, address, notes };
+        db.customers.unshift(newCust);
+        showToast('نیا گاہک شامل کر لیا گیا!');
+      }
+
+      saveDatabase();
+      closeModal('customer-modal');
+      refreshAllViews();
+    });
+
+    function deleteCustomer(id) {
+      const c = db.customers.find(x => x.id === id);
+      if (!c) return;
+      db.customers = db.customers.filter(x => x.id !== id);
+      db.openCustomerIds = db.openCustomerIds.filter(x => x !== id);
+      saveDatabase();
+      showToast(`${c.name} کا اکاؤنٹ حذف کر دیا گیا۔`);
+      refreshAllViews();
+    }
+
+    function renderCustomersTable() {
+      const query = (document.getElementById('customer-search').value || '').toLowerCase();
+      const filtered = db.customers.filter(c =>
+        c.name.toLowerCase().includes(query) || c.phone.includes(query)
+      );
+
+      const tbody = document.getElementById('customers-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-sky-500">کوئی گاہک نہیں ملا۔</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const s = getCustomerSummary(c.id);
+        return `
+          <tr class="hover:bg-sky-50/70 transition">
+            <td class="px-4 py-3.5">
+              <button onclick="openCustomerLedger('${c.id}')" class="font-bold text-sky-950 hover:text-sky-600 text-start block">
+                ${c.name}
+              </button>
+              <span class="text-xs text-sky-600 block">${c.address || ''}</span>
+            </td>
+            <td class="px-4 py-3.5 font-mono text-xs text-sky-800" dir="ltr">${c.phone}</td>
+            <td class="px-4 py-3.5 font-semibold text-sky-950" dir="ltr">${formatRs(s.totalUdhaar)}</td>
+            <td class="px-4 py-3.5 font-semibold text-emerald-600" dir="ltr">${formatRs(s.totalReceived)}</td>
+            <td class="px-4 py-3.5 font-extrabold ${s.remainingBalance > 0 ? 'text-red-600' : 'text-sky-600'}" dir="ltr">${formatRs(s.remainingBalance)}</td>
+            <td class="px-4 py-3.5">
+              <div class="flex flex-wrap gap-1">
+                <button onclick="openWhatsAppModal('${c.id}', 'udhaar')" class="px-2 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-600 text-emerald-800 hover:text-white text-[11px] font-bold transition" title="WhatsApp Udhaar Reminder">
+                  <i class="fa-brands fa-whatsapp"></i> Udhaar
+                </button>
+                <button onclick="openWhatsAppModal('${c.id}', 'statement')" class="px-2 py-1 rounded-lg bg-sky-100 hover:bg-sky-600 text-sky-800 hover:text-white text-[11px] font-bold transition" title="Send Account Statement">
+                  Statement
+                </button>
+                <button onclick="openWhatsAppModal('${c.id}', 'payment')" class="px-2 py-1 rounded-lg bg-blue-100 hover:bg-blue-600 text-blue-900 hover:text-white text-[11px] font-bold transition" title="Payment Reminder">
+                  Reminder
+                </button>
+                <button onclick="openWhatsAppModal('${c.id}', 'thanks')" class="px-2 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-600 text-indigo-800 hover:text-white text-[11px] font-bold transition" title="Thank You Message">
+                  Thanks
+                </button>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="flex items-center gap-1.5">
+                <button onclick="pinCustomerToDesk('${c.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-sky-100 hover:bg-sky-600 text-sky-900 hover:text-white text-xs font-bold transition" title="Pin to Open Desk">
+                  <i class="fa-solid fa-user-clock"></i> Open
+                </button>
+                <button onclick="openCustomerLedger('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-bold" title="Full Ledger">
+                  <i class="fa-solid fa-book-open"></i> کھاتہ
+                </button>
+                <button onclick="openCustomerModal('${c.id}')" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200" title="Edit">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="deleteCustomer('${c.id}')" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200" title="Delete">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Open Full Customer Ledger Modal
+    function openCustomerLedger(customerId) {
+      const c = db.customers.find(x => x.id === customerId);
+      if (!c) return;
+      const summary = getCustomerSummary(customerId);
+
+      document.getElementById('ledger-cust-name').textContent = c.name;
+      document.getElementById('ledger-cust-meta').textContent = `${c.phone} ${c.address ? ' | ' + c.address : ''}`;
+      document.getElementById('ledger-total-udhaar').textContent = formatRs(summary.totalUdhaar);
+      document.getElementById('ledger-total-received').textContent = formatRs(summary.totalReceived);
+      document.getElementById('ledger-balance').textContent = formatRs(summary.remainingBalance);
+
+      document.getElementById('ledger-wa-buttons').innerHTML = `
+        <button onclick="openWhatsAppModal('${c.id}', 'udhaar')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp Udhaar Reminder
+        </button>
+        <button onclick="openWhatsAppModal('${c.id}', 'statement')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-file-lines"></i> Send Account Statement
+        </button>
+        <button onclick="openWhatsAppModal('${c.id}', 'payment')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-bell"></i> Payment Reminder
+        </button>
+        <button onclick="openWhatsAppModal('${c.id}', 'thanks')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-heart"></i> Thank You Message
+        </button>
+      `;
+
+      const rows = [];
+      db.udhaarEntries.filter(u => u.customerId === customerId).forEach(u => {
+        rows.push({
+          date: u.date,
+          desc: `${u.productName} (${u.qty} ${u.unit} × ${u.unitPrice}) ${u.notes ? '[' + u.notes + ']' : ''}`,
+          debit: Number(u.totalPrice || 0),
+          credit: Number(u.receivedAmount || 0)
+        });
+      });
+      db.payments.filter(p => p.customerId === customerId).forEach(p => {
+        rows.push({
+          date: p.date,
+          desc: `رقم کی وصولی (${p.method}) ${p.notes ? '[' + p.notes + ']' : ''}`,
+          debit: 0,
+          credit: Number(p.amount || 0)
+        });
+      });
+
+      rows.sort((a, b) => a.date.localeCompare(b.date));
+
+      let running = 0;
+      const tbody = document.getElementById('ledger-table-body');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-sky-500">اس گاہک کا ابھی کوئی کھاتہ ریکارڈ نہیں۔</td></tr>`;
+      } else {
+        tbody.innerHTML = rows.map(r => {
+          running += (r.debit - r.credit);
+          return `
+            <tr class="hover:bg-sky-50/70">
+              <td class="px-3 py-2.5 font-mono text-xs">${r.date}</td>
+              <td class="px-3 py-2.5 text-sky-950">${r.desc}</td>
+              <td class="px-3 py-2.5 font-bold text-sky-950" dir="ltr">${r.debit > 0 ? formatRs(r.debit) : '-'}</td>
+              <td class="px-3 py-2.5 font-bold text-emerald-600" dir="ltr">${r.credit > 0 ? formatRs(r.credit) : '-'}</td>
+              <td class="px-3 py-2.5 font-extrabold ${running > 0 ? 'text-red-600' : 'text-emerald-700'}" dir="ltr">${formatRs(running)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const modal = document.getElementById('ledger-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // =========================================================
+    // WHATSAPP REMINDER SYSTEM
+    // =========================================================
+    function formatPakistaniWhatsAppNumber(phone) {
+      let clean = (phone || '').replace(/\D/g, '');
+      if (clean.startsWith('03')) {
+        clean = '92' + clean.substring(1);
+      } else if (clean.startsWith('3') && clean.length === 10) {
+        clean = '92' + clean;
+      }
+      return clean;
+    }
+
+    function generateWhatsAppText(customerId, type) {
+      const c = db.customers.find(x => x.id === customerId);
+      if (!c) return '';
+      const s = getCustomerSummary(customerId);
+
+      if (type === 'udhaar') {
+        return `السلام علیکم ${c.name} صاحب!
+Hassan Dress Fashion کی طرف سے آپ کے حساب کی تفصیل:
+کل ادھار: Rs. ${s.totalUdhaar.toLocaleString()}
+کل وصولی: Rs. ${s.totalReceived.toLocaleString()}
+باقی رقم: Rs. ${s.remainingBalance.toLocaleString()}
+براہ کرم اپنی سہولت کے مطابق بقایا رقم ادا کر دیں۔
+شکریہ!
+Hassan Dress Fashion`;
+      }
+
+      if (type === 'statement') {
+        const recentItems = db.udhaarEntries
+          .filter(u => u.customerId === customerId)
+          .slice(0, 6)
+          .map(u => `• ${u.date}: ${u.productName} (${u.qty} ${u.unit}) = Rs. ${u.totalPrice}`)
+          .join('\n');
+
+        return `السلام علیکم ${c.name} صاحب!
+Hassan Dress Fashion – مکمل کھاتہ اسٹیٹمنٹ:
+
+حالیہ خریداری کی تفصیل:
+${recentItems || '• کوئی حالیہ انٹری نہیں'}
+
+خلاصہ حساب:
+کل ادھار: Rs. ${s.totalUdhaar.toLocaleString()}
+کل وصولی: Rs. ${s.totalReceived.toLocaleString()}
+باقی رقم: Rs. ${s.remainingBalance.toLocaleString()}
+
+شکریہ!
+Hassan Dress Fashion`;
+      }
+
+      if (type === 'payment') {
+        return `السلام علیکم ${c.name} صاحب!
+Hassan Dress Fashion کی جانب سے یاد دہانی کرائی جاتی ہے کہ آپ کے کھاتے میں Rs. ${s.remainingBalance.toLocaleString()} بقایا واجب الادا ہیں۔
+براہِ کرم جلد از جلد بقایا رقم ادا کر کے شکریہ کا موقع دیں۔
+جزاک اللہ!
+Hassan Dress Fashion`;
+      }
+
+      if (type === 'thanks') {
+        return `السلام علیکم ${c.name} صاحب!
+Hassan Dress Fashion پر تشریف لانے، خریداری کرنے اور بر وقت ادائیگی کا بے حد شکریہ!
+آپ کے اعتماد کا بہت شکریہ، آئندہ بھی خدمت کا موقع ضرور دیں۔
+Hassan Dress Fashion`;
+      }
+
+      return '';
+    }
+
+    function openWhatsAppModal(customerId, type = 'udhaar') {
+      activeWaCustomerId = customerId;
+      activeWaType = type;
+      const c = db.customers.find(x => x.id === customerId);
+      if (!c) return;
+
+      document.getElementById('wa-modal-recipient').textContent = `${c.name} (${c.phone})`;
+      switchWaTemplate(type);
+
+      const modal = document.getElementById('whatsapp-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchWaTemplate(type) {
+      activeWaType = type;
+      const titles = {
+        udhaar: 'WhatsApp Udhaar Reminder',
+        statement: 'Send Account Statement',
+        payment: 'Payment Reminder',
+        thanks: 'Thank You Message'
+      };
+      document.getElementById('wa-modal-title').textContent = titles[type] || 'WhatsApp Message';
+      document.getElementById('wa-message-text').value = generateWhatsAppText(activeWaCustomerId, type);
+
+      document.querySelectorAll('.wa-type-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('onclick').includes(`'${type}'`);
+        btn.className = isMatch
+          ? 'wa-type-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+          : 'wa-type-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100';
+      });
+    }
+
+    function copyWaMessage() {
+      const textarea = document.getElementById('wa-message-text');
+      textarea.select();
+      document.execCommand('copy');
+      showToast('پیغام کاپی ہو گیا!');
+    }
+
+    function sendWhatsAppNow() {
+      const c = db.customers.find(x => x.id === activeWaCustomerId);
+      if (!c) return;
+      const formattedPhone = formatPakistaniWhatsAppNumber(c.phone);
+      const text = encodeURIComponent(document.getElementById('wa-message-text').value);
+      const url = `https://wa.me/${formattedPhone}?text=${text}`;
+      window.open(url, '_blank');
+    }
+
+    // =========================================================
+    // PRODUCT & UNIT MANAGEMENT
+    // =========================================================
+    function openProductModal(productId = null) {
+      const modal = document.getElementById('product-modal');
+      if (productId) {
+        const p = db.products.find(x => x.id === productId);
+        document.getElementById('product-modal-title').textContent = 'سامان کی تفصیل میں ترمیم';
+        document.getElementById('prod-id').value = p.id;
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-unit').value = p.unit;
+        document.getElementById('prod-stock').value = p.stock;
+        document.getElementById('prod-buy').value = p.buyPrice;
+        document.getElementById('prod-sell').value = p.sellPrice;
+      } else {
+        document.getElementById('product-modal-title').textContent = 'نئی چیز شامل کریں';
+        document.getElementById('product-form').reset();
+        document.getElementById('prod-id').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('product-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const unit = document.getElementById('prod-unit').value;
+      const stock = parseFloat(document.getElementById('prod-stock').value) || 0;
+      const buyPrice = parseFloat(document.getElementById('prod-buy').value) || 0;
+      const sellPrice = parseFloat(document.getElementById('prod-sell').value) || 0;
+
+      if (id) {
+        const idx = db.products.findIndex(p => p.id === id);
+        if (idx > -1) db.products[idx] = { id, name, unit, stock, buyPrice, sellPrice };
+        showToast('سامان کی تفصیل اپ ڈیٹ ہو گئی!');
+      } else {
+        db.products.push({ id: 'p_' + Date.now(), name, unit, stock, buyPrice, sellPrice });
+        showToast('نئی چیز فہرست میں شامل کر دی گئی!');
+      }
+
+      saveDatabase();
+      closeModal('product-modal');
+      refreshAllViews();
+    });
+
+    function deleteProduct(id) {
+      db.products = db.products.filter(p => p.id !== id);
+      saveDatabase();
+      showToast('آئٹم حذف کر دیا گیا۔');
+      refreshAllViews();
+    }
+
+    document.getElementById('unit-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const val = document.getElementById('new-unit-input').value.trim();
+      if (val && !db.units.includes(val)) {
+        db.units.push(val);
+        saveDatabase();
+        document.getElementById('new-unit-input').value = '';
+        showToast('نیا یونٹ شامل کر لیا گیا!');
+        refreshAllViews();
+      }
+    });
+
+    function removeUnit(unitName) {
+      if (db.units.length <= 1) return;
+      db.units = db.units.filter(u => u !== unitName);
+      saveDatabase();
+      refreshAllViews();
+    }
+
+    function renderProductsAndUnits() {
+      const tbody = document.getElementById('products-table-body');
+      tbody.innerHTML = db.products.map(p => `
+        <tr class="hover:bg-sky-50/70">
+          <td class="px-4 py-3 font-bold text-sky-950">${p.name}</td>
+          <td class="px-4 py-3 text-xs text-sky-700">${p.unit}</td>
+          <td class="px-4 py-3 text-sky-800" dir="ltr">${formatRs(p.buyPrice)}</td>
+          <td class="px-4 py-3 font-bold text-emerald-700" dir="ltr">${formatRs(p.sellPrice)}</td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${p.stock <= 10 ? 'bg-red-100 text-red-700' : 'bg-sky-100 text-sky-900'}" dir="ltr">
+              ${p.stock}
+            </span>
+          </td>
+          <td class="px-4 py-3">
+            <div class="flex gap-1.5">
+              <button onclick="openProductModal('${p.id}')" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteProduct('${p.id}')" class="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('units-list').innerHTML = db.units.map(u => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold">
+          ${u}
+          <button onclick="removeUnit('${u}')" class="text-sky-400 hover:text-red-600"><i class="fa-solid fa-xmark"></i></button>
+        </span>
+      `).join('');
+    }
+
+    // =========================================================
+    // REPORTS (DAILY, MONTHLY, LEDGER, OUTSTANDING, PAYMENTS, PRODUCTS)
+    // =========================================================
+    let currentReportRows = [];
+    let currentReportHeaders = [];
+
+    function selectReportTab(tab) {
+      currentReportTab = tab;
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-rtab') === tab;
+        btn.className = isMatch
+          ? 'rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white'
+          : 'rtab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-sky-900 hover:bg-sky-100 border border-sky-200';
+      });
+
+      const filterDiv = document.getElementById('report-filters');
+      if (tab === 'daily') {
+        filterDiv.innerHTML = `
+          <label class="text-xs font-bold text-sky-900">تاریخ منتخب کریں:</label>
+          <input type="date" id="rep-date" value="${getTodayStr()}" onchange="renderReport()" class="px-3 py-1.5 rounded-xl border border-sky-200 text-sm" />
+        `;
+      } else if (tab === 'monthly') {
+        const ym = getTodayStr().slice(0, 7);
+        filterDiv.innerHTML = `
+          <label class="text-xs font-bold text-sky-900">مہینہ منتخب کریں:</label>
+          <input type="month" id="rep-month" value="${ym}" onchange="renderReport()" class="px-3 py-1.5 rounded-xl border border-sky-200 text-sm" />
+        `;
+      } else if (tab === 'ledger') {
+        const opts = db.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        filterDiv.innerHTML = `
+          <label class="text-xs font-bold text-sky-900">گاہک منتخب کریں:</label>
+          <select id="rep-cust" onchange="renderReport()" class="px-3 py-1.5 rounded-xl border border-sky-200 text-sm">${opts}</select>
+        `;
+      } else {
+        filterDiv.innerHTML = `<span class="text-xs text-sky-700 font-semibold">مکمل ریکارڈ رپورٹ</span>`;
+      }
+
+      renderReport();
+    }
+
+    function renderReport() {
+      const out = document.getElementById('report-output');
+      let title = '';
+      currentReportHeaders = [];
+      currentReportRows = [];
+
+      if (currentReportTab === 'daily') {
+        const d = document.getElementById('rep-date')?.value || getTodayStr();
+        title = `Daily Report — روزانہ رپورٹ (${d})`;
+        currentReportHeaders = ['Date', 'Customer', 'Description', 'Total Sale', 'Received', 'Udhaar'];
+        db.udhaarEntries.filter(u => u.date === d).forEach(u => {
+          const c = db.customers.find(x => x.id === u.customerId);
+          currentReportRows.push([u.date, c ? c.name : '', `${u.productName} (${u.qty} ${u.unit})`, u.totalPrice, u.receivedAmount, u.remainingAmount]);
+        });
+      } else if (currentReportTab === 'monthly') {
+        const m = document.getElementById('rep-month')?.value || getTodayStr().slice(0, 7);
+        title = `Monthly Report — ماہانہ رپورٹ (${m})`;
+        currentReportHeaders = ['Date', 'Customer', 'Product', 'Qty', 'Total Sale', 'Remaining Udhaar'];
+        db.udhaarEntries.filter(u => u.date.startsWith(m)).forEach(u => {
+          const c = db.customers.find(x => x.id === u.customerId);
+          currentReportRows.push([u.date, c ? c.name : '', u.productName, `${u.qty} ${u.unit}`, u.totalPrice, u.remainingAmount]);
+        });
+      } else if (currentReportTab === 'ledger') {
+        const cid = document.getElementById('rep-cust')?.value || db.customers[0]?.id;
+        const c = db.customers.find(x => x.id === cid);
+        title = `Customer Wise Ledger — کھاتہ رپورٹ (${c ? c.name : ''})`;
+        currentReportHeaders = ['Date', 'Description', 'Udhaar (+)', 'Received (-)', 'Balance'];
+        let bal = 0;
+        const combined = [
+          ...db.udhaarEntries.filter(u => u.customerId === cid).map(u => ({ date: u.date, desc: `${u.productName} (${u.qty} ${u.unit})`, d: u.totalPrice, cr: u.receivedAmount })),
+          ...db.payments.filter(p => p.customerId === cid).map(p => ({ date: p.date, desc: `Payment (${p.method})`, d: 0, cr: p.amount }))
+        ].sort((a, b) => a.date.localeCompare(b.date));
+
+        combined.forEach(item => {
+          bal += (Number(item.d) - Number(item.cr));
+          currentReportRows.push([item.date, item.desc, item.d, item.cr, bal]);
+        });
+      } else if (currentReportTab === 'outstanding') {
+        title = 'Outstanding Udhaar Report — مجموعی بقایا ادھار رپورٹ';
+        currentReportHeaders = ['Customer Name', 'Phone', 'Total Udhaar', 'Total Received', 'Remaining Balance'];
+        db.customers.forEach(c => {
+          const s = getCustomerSummary(c.id);
+          if (s.remainingBalance > 0) {
+            currentReportRows.push([c.name, c.phone, s.totalUdhaar, s.totalReceived, s.remainingBalance]);
+          }
+        });
+      } else if (currentReportTab === 'payments') {
+        title = 'Payment History Report — وصولیوں کا مکمل ریکارڈ';
+        currentReportHeaders = ['Date', 'Customer', 'Method', 'Amount Received', 'Notes'];
+        db.payments.forEach(p => {
+          const c = db.customers.find(x => x.id === p.customerId);
+          currentReportRows.push([p.date, c ? c.name : '', p.method, p.amount, p.notes || '']);
+        });
+      } else if (currentReportTab === 'products') {
+        title = 'Product Sales Report — سامان کی فروخت کی رپورٹ';
+        currentReportHeaders = ['Product Name', 'Unit', 'Total Qty Sold', 'Total Sales (Rs.)', 'Current Stock'];
+        db.products.forEach(p => {
+          const sales = db.udhaarEntries.filter(u => u.productId === p.id);
+          const qtySold = sales.reduce((s, x) => s + Number(x.qty || 0), 0);
+          const totalRev = sales.reduce((s, x) => s + Number(x.totalPrice || 0), 0);
+          currentReportRows.push([p.name, p.unit, qtySold, totalRev, p.stock]);
+        });
+      }
+
+      out.innerHTML = `
+        <div class="flex items-center justify-between pb-4 mb-4 border-b border-sky-100">
+          <h3 class="text-base sm:text-lg font-bold text-sky-950">${title}</h3>
+          <span class="text-xs text-sky-700">کل ریکارڈز: ${currentReportRows.length}</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-start border-collapse">
+            <thead class="bg-sky-700 text-white text-xs uppercase">
+              <tr>
+                ${currentReportHeaders.map(h => `<th class="px-4 py-3 text-start">${h}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-sky-100">
+              ${currentReportRows.length === 0
+                ? `<tr><td colspan="${currentReportHeaders.length}" class="p-6 text-center text-sky-500">اس رپورٹ میں کوئی ڈیٹا موجود نہیں۔</td></tr>`
+                : currentReportRows.map(row => `
+                  <tr class="hover:bg-sky-50/70">
+                    ${row.map(cell => `<td class="px-4 py-2.5 text-sky-950 font-medium">${cell}</td>`).join('')}
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportCurrentReportExcel() {
+      if (currentReportRows.length === 0) {
+        showToast('ایکسپورٹ کرنے کے لیے کوئی ڈیٹا موجود نہیں۔', 'error');
+        return;
+      }
+      const csvLines = [
+        currentReportHeaders.join(','),
+        ...currentReportRows.map(r => r.map(val => `"${String(val).replace(/"/g, '""')}"`).join(','))
+      ];
+      const csvContent = '\uFEFF' + csvLines.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Hassan_Dress_Fashion_${currentReportTab}_${getTodayStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Excel (CSV) فائل ڈاؤن لوڈ ہو گئی!');
+    }
+
+    function printReportPDF() {
+      document.getElementById('print-timestamp').textContent = 'Printed on: ' + new Date().toLocaleString();
+      window.print();
+    }
+
+    // =========================================================
+    // BACKUP, RESTORE & PASSWORD SETTINGS
+    // =========================================================
+    function downloadBackupJSON() {
+      const dataStr = JSON.stringify(db, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Hassan_Dress_Fashion_Backup_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('مکمل ڈیٹا بیک اپ فائل ڈاؤن لوڈ ہو گئی!');
+    }
+
+    function restoreBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.customers && parsed.products) {
+            db = parsed;
+            if (!Array.isArray(db.openCustomerIds)) db.openCustomerIds = [];
+            saveDatabase();
+            applyLanguage();
+            refreshAllViews();
+            showToast('بیک اپ ڈیٹا کامیابی سے بحال ہو گیا!');
+          } else {
+            showToast('غلط بیک اپ فائل!', 'error');
+          }
+        } catch (err) {
+          showToast('فائل پڑھنے میں خرابی پیش آئی۔', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToSampleData() {
+      const currentAuth = db.auth;
+      db = getInitialSeedData();
+      db.auth = currentAuth;
+      saveDatabase();
+      refreshAllViews();
+      showToast('نمونہ ڈیٹا دوبارہ لوڈ کر دیا گیا!');
+    }
+
+    document.getElementById('password-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('set-password').value;
+      if (newPassword.length < 8) {
+        showToast('پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے۔', 'error');
+        return;
+      }
+      const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+      if (error) showToast('پاس ورڈ تبدیل نہیں ہوا: ' + error.message, 'error');
+      else {
+        document.getElementById('set-password').value = '';
+        showToast('Supabase پاس ورڈ کامیابی سے تبدیل ہو گیا۔');
+      }
+    });
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // Boot Application
+    window.onload = async function() {
+      applyLanguage();
+      selectReportTab('daily');
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) showApp();
+      } catch (error) {
+        console.warn('Could not restore Supabase session:', error);
+      }
+    };
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
