@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.LunaCycle" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface_bg</item>
+        <item name="colorPrimary">@color/brand_rose</item>
+        <item name="colorPrimaryDark">@color/brand_rose</item>
+        <item name="colorAccent">@color/brand_plum</item>
+    </style>
+</resources>

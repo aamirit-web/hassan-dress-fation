@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e11d48" />
+  <title>LunaCycle — Menstrual Cycle &amp; Wellness Tracker</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-300: #fda4af;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+      --plum-50: #faf5ff;
+      --plum-100: #f3e8ff;
+      --plum-300: #d8b4fe;
+      --plum-600: #9333ea;
+      --plum-700: #7e22ce;
+      --teal-50: #f0fdfa;
+      --teal-200: #99f6e4;
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+      --amber-50: #fffbeb;
+      --amber-600: #d97706;
+      --amber-800: #92400e;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    html[lang="ur"] body {
+      font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", Tahoma, sans-serif;
+      line-height: 2;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; }
+    .container { max-width: 1120px; width: 100%; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .header-inner {
+      height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--rose-500), var(--plum-600));
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.02em; white-space: nowrap; }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      min-height: 40px; padding: 8px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--rose-600); color: #fff; }
+    .btn-primary:hover { background: var(--rose-700); }
+    .btn-dark { background: #0f172a; color: #fff; width: 100%; min-height: 46px; border-radius: 14px; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); }
+    .btn-plum { background: var(--plum-50); color: var(--plum-700); border: 1px solid #e9d5ff; }
+    .btn-icon { width: 40px; height: 40px; padding: 0; }
+
+    /* Layout */
+    main { flex: 1; padding: 20px 0 36px; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .grid-hero { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .grid-work { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    .grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 900px) {
+      .grid-hero { grid-template-columns: 7fr 5fr; }
+      .grid-work { grid-template-columns: 7fr 5fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+    .guide-card {
+      background: linear-gradient(90deg, var(--rose-50), #fff, var(--plum-50));
+      border-color: #fecdd3;
+      display: none;
+    }
+    .guide-card.visible { display: block; }
+    .guide-step { background: rgba(255,255,255,0.9); border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 13px; color: var(--text-muted); }
+
+    /* Ring hero */
+    .hero-inner { display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+    @media (min-width: 600px) {
+      .hero-inner { flex-direction: row; text-align: start; }
+    }
+    .ring-wrap { position: relative; width: 184px; height: 184px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-arc { transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px; text-align: center; }
+    .muted-label { font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+    .day-big { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.15; margin: 2px 0; }
+    .phase-text { font-size: 12px; font-weight: 700; }
+    .headline { font-size: 24px; font-weight: 800; margin: 4px 0 6px; letter-spacing: -0.02em; line-height: 1.25; }
+    .tip-box { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); text-align: start; }
+    .tip-title { font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+    .tip-text { font-size: 13px; color: var(--text-muted); margin: 0; }
+
+    /* Metrics */
+    .stat-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 124px; }
+    .stat-val { font-size: 19px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 12px; color: var(--text-subtle); margin: 0; }
+
+    /* Calendar */
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .cal-title { font-size: 18px; font-weight: 800; margin: 0; }
+    .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-weekdays div { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-subtle); padding-bottom: 4px; }
+    .cal-cell {
+      height: 48px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; background: #f8fafc; color: var(--text);
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+    .cal-cell.logged { background: var(--rose-500); color: #fff; }
+    .cal-cell.predicted { background: var(--rose-50); color: var(--rose-700); border: 1.5px dashed var(--rose-300); }
+    .cal-cell.ovulation { background: var(--teal-600); color: #fff; }
+    .cal-cell.fertile { background: var(--teal-50); color: var(--teal-700); border: 1px solid var(--teal-200); }
+    .cal-cell.selected { outline: 2px solid #0f172a; outline-offset: 2px; z-index: 2; }
+    .cal-cell.today:not(.selected) { outline: 2px solid rgba(225,29,72,0.45); }
+    .dots { display: flex; gap: 3px; height: 5px; margin-top: 2px; align-items: center; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; }
+    .legend { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--surface-soft); display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 12px; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    /* Daily Log */
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+    .flow-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .flow-btn {
+      min-height: 54px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+    }
+    .flow-btn.active { border: 2px solid var(--rose-600); background: var(--rose-50); color: var(--rose-700); }
+    .choice-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .choice-btn {
+      min-height: 38px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+    }
+    .choice-btn.active-mood { border: 2px solid var(--plum-600); background: var(--plum-50); color: var(--plum-700); }
+    .choice-btn.active-sym { border: 2px solid var(--rose-600); background: var(--rose-50); color: var(--rose-700); }
+    textarea, input[type="date"], input[type="number"] {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 14px; background: #fff;
+    }
+    textarea:focus, input:focus { outline: 2px solid rgba(225,29,72,0.25); border-color: var(--rose-600); }
+
+    /* History */
+    .hist-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; border-top: 1px solid var(--surface-soft); }
+    .hist-row:first-child { border-top: none; }
+    .hist-index { width: 34px; height: 34px; border-radius: 10px; background: var(--rose-50); color: var(--rose-700); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel { background: #fff; border-radius: 22px; max-width: 420px; width: 100%; padding: 22px; border: 1px solid var(--border); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 100px); opacity: 0;
+      background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      transition: transform 0.25s ease, opacity 0.25s ease; z-index: 60; pointer-events: none; max-width: 90vw; text-align: center;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    footer { padding: 18px 16px 28px; text-align: center; font-size: 12px; color: var(--text-subtle); max-width: 760px; margin: 0 auto; }
+    .hide-sm { display: none; }
+    @media (min-width: 600px) { .hide-sm { display: inline; } }
+    html[dir="rtl"] .flip-rtl { transform: rotate(180deg); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </div>
+        <h1 class="brand-title" data-i18n="appTitle">LunaCycle</h1>
+      </div>
+      <div class="header-actions">
+        <button id="langToggleBtn" class="btn btn-plum" type="button">اردو</button>
+        <button id="openSettingsBtn" class="btn btn-soft" type="button" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="3" y2="3"/><circle cx="14" cy="12" r="2"/><circle cx="8" cy="21" r="2"/><circle cx="16" cy="3" r="2"/></svg>
+          <span class="hide-sm" data-i18n="settingsBtn">Settings</span>
+        </button>
+        <button id="quickLogPeriodBtn" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          <span data-i18n="logPeriodBtn">Log Period</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container stack">
+    <section id="urduGuideCard" class="card guide-card">
+      <div style="font-weight:700;color:var(--rose-700);margin-bottom:10px;">ایپ استعمال کرنے کا آسان طریقہ</div>
+      <div class="grid-3">
+        <div class="guide-step"><strong style="color:var(--rose-700);display:block;">1. ماہواری درج کریں:</strong> اوپر "ماہواری درج کریں" بٹن دبائیں یا کیلنڈر پر تاریخ منتخب کر کے خون کا بہاؤ منتخب کریں۔</div>
+        <div class="guide-step"><strong style="color:var(--plum-700);display:block;">2. اگلی تاریخ جانیں:</strong> دائرے میں آپ کے چکر کا دن اور اگلی متوقع ماہواری نظر آئے گی۔</div>
+        <div class="guide-step"><strong style="color:var(--teal-700);display:block;">3. طبیعت اور علامات:</strong> روزانہ موڈ، درد اور ذاتی نوٹ محفوظ کریں — تمام ڈیٹا صرف آپ کے فون میں رہتا ہے۔</div>
+      </div>
+    </section>
+
+    <section class="grid-hero">
+      <div class="card hero-inner">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#f1f5f9" stroke-width="10" />
+            <circle id="cycleProgressArc" class="ring-arc" cx="60" cy="60" r="50" fill="none" stroke="#e11d48" stroke-width="10" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="ring-center">
+            <span class="muted-label" data-i18n="cycleDayLabel">Cycle Day</span>
+            <span id="cycleDayDisplay" class="day-big">Day 1</span>
+            <span id="phaseBadge" class="phase-text" style="color:var(--rose-700);">Menstrual Phase</span>
+          </div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div id="todayDateLabel" style="font-size:12px;font-weight:700;color:var(--rose-600);">Today</div>
+          <h2 id="predictionHeadline" class="headline">Next period in 27 days</h2>
+          <div style="font-size:13px;color:var(--text-muted);">
+            <span data-i18n="estStartLabel">Estimated start:</span>
+            <strong id="nextPeriodDateText" style="color:var(--text);">--</strong>
+          </div>
+          <div class="tip-box">
+            <div id="phaseTipTitle" class="tip-title">Phase Insight</div>
+            <p id="phaseTipText" class="tip-text"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-stats">
+        <div class="card stat-card">
+          <div class="muted-label" data-i18n="estOvulationLabel">Est. Ovulation</div>
+          <div>
+            <div id="ovulationDateDisplay" class="stat-val">--</div>
+            <p id="fertileWindowDisplay" class="stat-sub" style="color:var(--teal-700);">--</p>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="muted-label" data-i18n="conceptionChanceLabel">Conception Chance</div>
+          <div>
+            <div id="fertilityChanceDisplay" class="stat-val">Low</div>
+            <p class="stat-sub" data-i18n="basedOnCycleDay">Based on cycle day</p>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="muted-label" data-i18n="cycleLengthLabel">Cycle Length</div>
+          <div>
+            <div id="avgCycleDisplay" class="stat-val">28 Days</div>
+            <p class="stat-sub" data-i18n="normalCycleRange">Normal: 21–35 days</p>
+          </div>
+        </div>
+        <div class="card stat-card">
+          <div class="muted-label" data-i18n="periodDurationLabel">Period Duration</div>
+          <div>
+            <div id="avgPeriodDisplay" class="stat-val">5 Days</div>
+            <p id="loggedCyclesCount" class="stat-sub">0 cycles logged</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-work">
+      <div class="card">
+        <div class="cal-head">
+          <div>
+            <h3 id="calendarMonthYear" class="cal-title">Month Year</h3>
+            <div class="muted-label" style="font-weight:500;" data-i18n="calendarHint">Tap any date to view or log symptoms &amp; flow</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="todayBtn" class="btn btn-soft" type="button" data-i18n="todayBtn">Today</button>
+            <button id="prevMonthBtn" class="btn btn-soft btn-icon" type="button" aria-label="Previous month">
+              <svg class="flip-rtl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="nextMonthBtn" class="btn btn-soft btn-icon" type="button" aria-label="Next month">
+              <svg class="flip-rtl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="weekdaysHeader" class="cal-weekdays"></div>
+        <div id="calendarGrid" class="cal-grid"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--rose-500);"></span><span data-i18n="legendLoggedPeriod">Logged Period</span></span>
+          <span class="legend-item"><span class="swatch" style="background:var(--rose-50);border:1.5px dashed var(--rose-300);"></span><span data-i18n="legendPredictedPeriod">Predicted Period</span></span>
+          <span class="legend-item"><span class="swatch" style="background:var(--teal-200);"></span><span data-i18n="legendFertile">Fertile Window</span></span>
+          <span class="legend-item"><span class="swatch" style="background:var(--teal-600);"></span><span data-i18n="legendOvulation">Ovulation Day</span></span>
+          <span class="legend-item"><span class="swatch" style="width:6px;height:6px;background:var(--plum-600);"></span><span data-i18n="legendSymptoms">Symptoms Logged</span></span>
+        </div>
+      </div>
+
+      <div class="card stack" style="gap:16px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--surface-soft);">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--rose-600);" data-i18n="dailyLogTitle">Daily Log</div>
+            <h3 id="selectedDateHeading" class="cal-title" style="font-size:17px;">Selected Date</h3>
+          </div>
+          <span id="selectedDatePhaseBadge" style="font-size:12px;font-weight:700;">--</span>
+        </div>
+
+        <div>
+          <span class="field-label" data-i18n="flowSectionTitle">Menstrual Flow</span>
+          <div class="flow-grid" id="flowSelector">
+            <button type="button" data-flow="none" class="flow-btn"><span>○</span><span data-i18n="flowNone">None</span></button>
+            <button type="button" data-flow="spotting" class="flow-btn"><span style="color:#fda4af;">●</span><span data-i18n="flowSpot">Spot</span></button>
+            <button type="button" data-flow="light" class="flow-btn"><span style="color:#fb7185;">●</span><span data-i18n="flowLight">Light</span></button>
+            <button type="button" data-flow="medium" class="flow-btn"><span style="color:#f43f5e;">●</span><span data-i18n="flowMedium">Medium</span></button>
+            <button type="button" data-flow="heavy" class="flow-btn"><span style="color:#be123c;">●</span><span data-i18n="flowHeavy">Heavy</span></button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label" data-i18n="moodSectionTitle">Mood</span>
+          <div class="choice-wrap" id="moodSelector">
+            <button type="button" data-mood="Calm" class="choice-btn" data-i18n="moodCalm">Calm</button>
+            <button type="button" data-mood="Happy" class="choice-btn" data-i18n="moodHappy">Happy</button>
+            <button type="button" data-mood="Energetic" class="choice-btn" data-i18n="moodEnergetic">Energetic</button>
+            <button type="button" data-mood="Sensitive" class="choice-btn" data-i18n="moodSensitive">Sensitive</button>
+            <button type="button" data-mood="Irritable" class="choice-btn" data-i18n="moodIrritable">Irritable</button>
+            <button type="button" data-mood="Tired" class="choice-btn" data-i18n="moodTired">Tired</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label" data-i18n="symptomsSectionTitle">Symptoms</span>
+          <div class="choice-wrap" id="symptomSelector">
+            <button type="button" data-symptom="Cramps" class="choice-btn" data-i18n="symCramps">Cramps</button>
+            <button type="button" data-symptom="Bloating" class="choice-btn" data-i18n="symBloating">Bloating</button>
+            <button type="button" data-symptom="Headache" class="choice-btn" data-i18n="symHeadache">Headache</button>
+            <button type="button" data-symptom="Backache" class="choice-btn" data-i18n="symBackache">Backache</button>
+            <button type="button" data-symptom="Tender Breasts" class="choice-btn" data-i18n="symBreasts">Tender Breasts</button>
+            <button type="button" data-symptom="Cravings" class="choice-btn" data-i18n="symCravings">Cravings</button>
+            <button type="button" data-symptom="Acne" class="choice-btn" data-i18n="symAcne">Acne</button>
+            <button type="button" data-symptom="Fatigue" class="choice-btn" data-i18n="symFatigue">Fatigue</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="dailyNotesInput" class="field-label" data-i18n="notesSectionTitle">Notes</label>
+          <textarea id="dailyNotesInput" rows="2" placeholder="Add sleep, hydration, or wellness notes..."></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="saveDayLogBtn" class="btn btn-dark" type="button" data-i18n="saveLogBtn">Save Daily Log</button>
+          <button id="clearDayLogBtn" class="btn btn-soft" type="button" style="min-width:46px;" aria-label="Clear day">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div>
+          <h3 class="cal-title" data-i18n="historyTitle">Cycle History</h3>
+          <div class="muted-label" style="font-weight:500;" data-i18n="historySubtitle">Automatically grouped from your logged period days</div>
+        </div>
+        <button id="loadDemoDataBtn" class="btn btn-plum" type="button" data-i18n="loadDemoBtn">Load Sample Data</button>
+      </div>
+      <div id="cycleHistoryList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="footerDisclaimer">LunaCycle stores all health data locally on your device. Predictions are estimates for informational wellness purposes only and should not be used as medical advice or contraception.</p>
+  </footer>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-panel stack" style="gap:14px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h3 class="cal-title" data-i18n="modalTitle">Cycle Preferences</h3>
+        <button id="closeSettingsBtn" class="btn btn-soft btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <div>
+        <label for="lastPeriodStartInput" class="field-label" data-i18n="lastPeriodStartLabel">Most Recent Period Start Date</label>
+        <input type="date" id="lastPeriodStartInput" />
+      </div>
+      <div class="grid-stats">
+        <div>
+          <label for="cycleLengthInput" class="field-label" data-i18n="modalCycleLenLabel">Cycle Length (Days)</label>
+          <input type="number" id="cycleLengthInput" min="18" max="45" value="28" />
+        </div>
+        <div>
+          <label for="periodLengthInput" class="field-label" data-i18n="modalPeriodLenLabel">Period Length (Days)</label>
+          <input type="number" id="periodLengthInput" min="2" max="12" value="5" />
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid var(--surface-soft);">
+        <button id="resetAllDataBtn" class="btn" style="color:var(--rose-600);" type="button" data-i18n="resetAllBtn">Reset All Data</button>
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button" data-i18n="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'lunacycle_data_v1';
+    const LANG_STORAGE_KEY = 'lunacycle_lang_v1';
+    const URDU_MONTHS = ['جنوری','فروری','مارچ','اپریل','مئی','جون','جولائی','اگست','ستمبر','اکتوبر','نومبر','دسمبر'];
+
+    const TRANSLATIONS = {
+      en: {
+        appTitle: "LunaCycle",
+        settingsBtn: 'Settings',
+        logPeriodBtn: 'Log Period',
+        cycleDayLabel: 'Cycle Day',
+        estStartLabel: 'Estimated start:',
+        estOvulationLabel: 'Est. Ovulation',
+        conceptionChanceLabel: 'Conception Chance',
+        basedOnCycleDay: 'Based on cycle day',
+        cycleLengthLabel: 'Cycle Length',
+        normalCycleRange: 'Normal: 21–35 days',
+        periodDurationLabel: 'Period Duration',
+        calendarHint: 'Tap any date to view or log symptoms & flow',
+        todayBtn: 'Today',
+        weekdays: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+        legendLoggedPeriod: 'Logged Period',
+        legendPredictedPeriod: 'Predicted Period',
+        legendFertile: 'Fertile Window',
+        legendOvulation: 'Ovulation Day',
+        legendSymptoms: 'Symptoms Logged',
+        dailyLogTitle: 'Daily Log',
+        flowSectionTitle: 'Menstrual Flow',
+        flowNone: 'None', flowSpot: 'Spot', flowLight: 'Light', flowMedium: 'Medium', flowHeavy: 'Heavy',
+        moodSectionTitle: 'Mood',
+        moodCalm: 'Calm', moodHappy: 'Happy', moodEnergetic: 'Energetic', moodSensitive: 'Sensitive', moodIrritable: 'Irritable', moodTired: 'Tired',
+        symptomsSectionTitle: 'Symptoms',
+        symCramps: 'Cramps', symBloating: 'Bloating', symHeadache: 'Headache', symBackache: 'Backache',
+        symBreasts: 'Tender Breasts', symCravings: 'Cravings', symAcne: 'Acne', symFatigue: 'Fatigue',
+        notesSectionTitle: 'Notes',
+        notesPlaceholder: 'Add sleep, hydration, or wellness notes...',
+        saveLogBtn: 'Save Daily Log',
+        historyTitle: 'Cycle History',
+        historySubtitle: 'Automatically grouped from your logged period days',
+        loadDemoBtn: 'Load Sample Data',
+        footerDisclaimer: "LunaCycle stores all health data locally on your device. Predictions are estimates for informational wellness purposes only and should not be used as medical advice or contraception.",
+        modalTitle: 'Cycle Preferences',
+        lastPeriodStartLabel: 'Most Recent Period Start Date',
+        modalCycleLenLabel: 'Cycle Length (Days)',
+        modalPeriodLenLabel: 'Period Length (Days)',
+        resetAllBtn: 'Reset All Data',
+        saveSettingsBtn: 'Save Settings',
+        noHistoryText: 'No period episodes logged yet. Select a date on the calendar and choose a flow level to start tracking.',
+        inProgress: 'Current cycle'
+      },
+      ur: {
+        appTitle: 'لونا سائیکل',
+        settingsBtn: 'ترتیبات',
+        logPeriodBtn: 'ماہواری درج کریں',
+        cycleDayLabel: 'چکر کا دن',
+        estStartLabel: 'متوقع آغاز:',
+        estOvulationLabel: 'اوولیشن (خاص دن)',
+        conceptionChanceLabel: 'حمل کا امکان',
+        basedOnCycleDay: 'آج کے دن کے مطابق',
+        cycleLengthLabel: 'مکمل چکر کا دورانیہ',
+        normalCycleRange: 'عام دورانیہ: 21 سے 35 دن',
+        periodDurationLabel: 'ماہواری کے دن',
+        calendarHint: 'علامات یا ماہواری درج کرنے کے لیے کسی بھی تاریخ پر کلک کریں',
+        todayBtn: 'آج',
+        weekdays: ['اتوار','پیر','منگل','بدھ','جمعرات','جمعہ','ہفتہ'],
+        legendLoggedPeriod: 'درج شدہ ماہواری',
+        legendPredictedPeriod: 'متوقع ماہواری',
+        legendFertile: 'زرخیز ایام',
+        legendOvulation: 'اوولیشن کا دن',
+        legendSymptoms: 'علامات درج ہیں',
+        dailyLogTitle: 'روزانہ کا ریکارڈ',
+        flowSectionTitle: 'خون کا بہاؤ',
+        flowNone: 'نہیں', flowSpot: 'دھبے', flowLight: 'ہلکا', flowMedium: 'درمیانہ', flowHeavy: 'زیادہ',
+        moodSectionTitle: 'آج کا موڈ / طبیعت',
+        moodCalm: 'پرسکون', moodHappy: 'خوش', moodEnergetic: 'چست و توانا', moodSensitive: 'حساس', moodIrritable: 'چڑچڑا پن', moodTired: 'تھکاوٹ',
+        symptomsSectionTitle: 'جسمانی علامات',
+        symCramps: 'پیٹ میں درد', symBloating: 'پیٹ پھولنا', symHeadache: 'سر درد', symBackache: 'کمر درد',
+        symBreasts: 'سینے میں بھاری پن', symCravings: 'کھانے کی طلب', symAcne: 'کیل مہاسے', symFatigue: 'کمزوری / سستی',
+        notesSectionTitle: 'ذاتی نوٹ',
+        notesPlaceholder: 'نیند، پانی پینے یا طبیعت کے بارے میں کچھ لکھیں...',
+        saveLogBtn: 'ریکارڈ محفوظ کریں',
+        historyTitle: 'پچھلی ماہواری کا ریکارڈ',
+        historySubtitle: 'آپ کی درج کردہ تاریخوں کی بنیاد پر خودکار ترتیب',
+        loadDemoBtn: 'نمونہ ڈیٹا لوڈ کریں',
+        footerDisclaimer: 'آپ کا تمام ذاتی ڈیٹا صرف آپ کے اپنے موبائل میں محفوظ رہتا ہے۔ یہ اندازے صرف آگاہی کے لیے ہیں، طبی مشورے کے لیے ڈاکٹر سے رجوع کریں۔',
+        modalTitle: 'ماہواری کی ترتیبات',
+        lastPeriodStartLabel: 'آخری ماہواری شروع ہونے کی تاریخ',
+        modalCycleLenLabel: 'مکمل چکر کے دن',
+        modalPeriodLenLabel: 'ماہواری کے دن',
+        resetAllBtn: 'تمام ڈیٹا صاف کریں',
+        saveSettingsBtn: 'ترتیبات محفوظ کریں',
+        noHistoryText: 'ابھی تک کوئی ماہواری درج نہیں کی گئی۔ کیلنڈر پر تاریخ منتخب کر کے بہاؤ درج کریں۔',
+        inProgress: 'جاری چکر'
+      }
+    };
+
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) === 'ur' ? 'ur' : 'en';
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let currentViewMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let selectedDateKey = toDateKey(today);
+    let draftLog = { flow: 'none', mood: '', symptoms: [], notes: '' };
+    let toastTimer = null;
+    let resetArmed = false;
+
+    function toDateKey(date) {
+      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    }
+    function parseDateKey(key) {
+      const p = key.split('-').map(Number);
+      return new Date(p[0], p[1] - 1, p[2]);
+    }
+    function addDays(date, days) {
+      const c = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      c.setDate(c.getDate() + days);
+      return c;
+    }
+    function diffDays(dateA, dateB) {
+      const a = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+      const b = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+      return Math.round((b - a) / 86400000);
+    }
+    function formatReadableDate(date, includeYear) {
+      if (currentLang === 'ur') {
+        const s = date.getDate() + ' ' + URDU_MONTHS[date.getMonth()];
+        return includeYear ? s + ' ' + date.getFullYear() : s;
+      }
+      const opts = { month: 'short', day: 'numeric' };
+      if (includeYear) opts.year = 'numeric';
+      return date.toLocaleDateString('en-US', opts);
+    }
+    function getDefaultState() {
+      const start = addDays(today, -11);
+      const logs = {};
+      const flows = ['medium','heavy','heavy','medium','light'];
+      for (let i = 0; i < 5; i++) {
+        logs[toDateKey(addDays(start, i))] = { flow: flows[i], mood: i === 1 ? 'Tired' : 'Calm', symptoms: i < 2 ? ['Cramps','Fatigue'] : [], notes: '' };
+      }
+      return { settings: { cycleLength: 28, periodLength: 5, fallbackStartDate: toDateKey(start) }, logs };
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) { const init = getDefaultState(); localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); return init; }
+        return JSON.parse(raw);
+      } catch (e) { return getDefaultState(); }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+    let appState = loadState();
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function analyzeCycles() {
+      const effectiveCycleLength = Math.min(45, Math.max(18, Number(appState.settings.cycleLength) || 28));
+      const periodLength = Math.min(12, Math.max(2, Number(appState.settings.periodLength) || 5));
+      const keys = Object.keys(appState.logs).filter(k => appState.logs[k] && appState.logs[k].flow && appState.logs[k].flow !== 'none').sort();
+      const loggedPeriodSet = new Set(keys);
+      const episodes = [];
+      for (const k of keys) {
+        const dt = parseDateKey(k);
+        const prev = episodes[episodes.length - 1];
+        if (prev && diffDays(prev.end, dt) <= 2) { prev.end = dt; }
+        else { episodes.push({ start: dt, end: dt }); }
+      }
+      const latestStart = episodes.length ? episodes[episodes.length - 1].start : parseDateKey(appState.settings.fallbackStartDate || toDateKey(today));
+      const elapsed = diffDays(latestStart, today);
+      const currentCycleDay = elapsed >= 0 ? elapsed + 1 : 1;
+      const activeNextPeriod = addDays(latestStart, effectiveCycleLength);
+      const daysUntilNextPeriod = diffDays(today, activeNextPeriod);
+      const ovOffset = Math.max(periodLength + 1, effectiveCycleLength - 14);
+      let activeOvulation = addDays(latestStart, ovOffset - 1);
+      if (diffDays(today, activeOvulation) < -2 && daysUntilNextPeriod > 0) {
+        activeOvulation = addDays(activeNextPeriod, ovOffset - 1);
+      }
+      const predictedPeriods = new Set(), ovulationDays = new Set(), fertileDays = new Set();
+      for (let c = 0; c <= 6; c++) {
+        const cs = addDays(latestStart, c * effectiveCycleLength);
+        if (c >= 1) {
+          for (let p = 0; p < periodLength; p++) {
+            const pk = toDateKey(addDays(cs, p));
+            if (!loggedPeriodSet.has(pk)) predictedPeriods.add(pk);
+          }
+        }
+        const od = addDays(cs, ovOffset - 1);
+        const ok = toDateKey(od);
+        if (!loggedPeriodSet.has(ok)) ovulationDays.add(ok);
+        for (let f = -5; f <= 1; f++) {
+          const fk = toDateKey(addDays(od, f));
+          if (!loggedPeriodSet.has(fk) && fk !== ok) fertileDays.add(fk);
+        }
+      }
+      return { episodes, loggedPeriodSet, latestStart, effectiveCycleLength, periodLength, currentCycleDay, activeNextPeriod, activeOvulation, daysUntilNextPeriod, predictedPeriods, ovulationDays, fertileDays };
+    }
+
+    function getPhaseInfo(cycleDay, cycleLength, periodLength) {
+      const nd = cycleDay <= cycleLength ? Math.max(1, cycleDay) : ((cycleDay - 1) % cycleLength) + 1;
+      const ovDay = Math.max(periodLength + 2, cycleLength - 14);
+      const ur = currentLang === 'ur';
+      if (nd <= periodLength) return { name: ur ? 'ماہواری کے ایام' : 'Menstrual Phase', shortName: ur ? 'ماہواری' : 'Menstrual', color: '#be123c', ring: '#e11d48', fertility: ur ? 'کم' : 'Low', tipTitle: ur ? 'آرام اور غذائیت کا خیال رکھیں' : 'Rest & Replenish', tipText: ur ? 'ان دنوں جسم کو آرام کی ضرورت ہوتی ہے۔ گرم پانی پئیں اور آئرن سے بھرپور غذا کھائیں۔' : 'Progesterone and estrogen are at their lowest. Prioritize rest, warmth, gentle stretching, and iron-rich foods.' };
+      if (nd < ovDay - 3) return { name: ur ? 'تازگی اور توانائی کا مرحلہ' : 'Follicular Phase', shortName: ur ? 'بحالی' : 'Follicular', color: '#7e22ce', ring: '#9333ea', fertility: ur ? 'درمیانہ' : 'Low–Medium', tipTitle: ur ? 'توانائی اور چستی میں اضافہ' : 'Rising Energy & Focus', tipText: ur ? 'ماہواری کے بعد جسم میں توانائی اور ذہنی یکسوئی بڑھتی ہے۔' : 'Estrogen is climbing, boosting mental clarity and stamina. Great window for focus and exercise.' };
+      if (nd <= ovDay + 1) return { name: ur ? 'اوولیشن (خاص زرخیز ایام)' : 'Ovulatory Phase', shortName: ur ? 'اوولیشن' : 'Ovulatory', color: '#0f766e', ring: '#0d9488', fertility: ur ? 'سب سے زیادہ' : 'Peak / High', tipTitle: ur ? 'بھرپور توانائی کے دن' : 'Peak Vitality', tipText: ur ? 'ان دنوں حمل ٹھہرنے کے امکانات سب سے زیادہ ہوتے ہیں۔' : 'Estrogen and LH peak around ovulation. You may feel more confident and energetic.' };
+      return { name: ur ? 'ماہواری سے پہلے کا مرحلہ' : 'Luteal Phase', shortName: ur ? 'پری مینسٹرل' : 'Luteal', color: '#92400e', ring: '#d97706', fertility: ur ? 'کم' : 'Low', tipTitle: ur ? 'سکون اور نیند پوری کریں' : 'Wind Down & Nourish', tipText: ur ? 'نیند پوری کریں، نمک کم کھائیں اور خود کو پرسکون رکھیں۔' : 'Progesterone rises to prepare the body. Support mood stability with magnesium and consistent sleep.' };
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_STORAGE_KEY, lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
+      const dict = TRANSLATIONS[lang];
+      document.getElementById('langToggleBtn').textContent = lang === 'ur' ? 'English' : 'اردو';
+      document.getElementById('urduGuideCard').classList.toggle('visible', lang === 'ur');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.getElementById('dailyNotesInput').placeholder = dict.notesPlaceholder;
+      document.getElementById('weekdaysHeader').innerHTML = dict.weekdays.map(w => '<div>' + w + '</div>').join('');
+      refreshApp();
+    }
+
+    function renderDashboard(a) {
+      const p = getPhaseInfo(a.currentCycleDay, a.effectiveCycleLength, a.periodLength);
+      const ur = currentLang === 'ur';
+      document.getElementById('cycleDayDisplay').textContent = ur ? ('دن ' + a.currentCycleDay) : ('Day ' + a.currentCycleDay);
+      const badge = document.getElementById('phaseBadge');
+      badge.textContent = p.name;
+      badge.style.color = p.color;
+      const arc = document.getElementById('cycleProgressArc');
+      const ratio = Math.min(1, Math.max(0.04, a.currentCycleDay / a.effectiveCycleLength));
+      arc.style.strokeDashoffset = String(314.16 * (1 - ratio));
+      arc.style.stroke = p.ring;
+      document.getElementById('todayDateLabel').textContent = ur ? ('آج: ' + formatReadableDate(today, true)) : today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      const d = a.daysUntilNextPeriod;
+      let hl = '';
+      if (ur) hl = d > 1 ? ('اگلی ماہواری میں ' + d + ' دن باقی ہیں') : d === 1 ? 'اگلی ماہواری کل متوقع ہے' : d === 0 ? 'آج ماہواری متوقع ہے' : ('ماہواری ' + Math.abs(d) + ' دن تاخیر سے ہے');
+      else hl = d > 1 ? ('Next period in ' + d + ' days') : d === 1 ? 'Next period expected tomorrow' : d === 0 ? 'Period expected today' : ('Period is ' + Math.abs(d) + ' day' + (Math.abs(d) > 1 ? 's' : '') + ' late');
+      document.getElementById('predictionHeadline').textContent = hl;
+      document.getElementById('nextPeriodDateText').textContent = formatReadableDate(a.activeNextPeriod, true);
+      document.getElementById('phaseTipTitle').textContent = p.tipTitle;
+      document.getElementById('phaseTipText').textContent = p.tipText;
+      document.getElementById('ovulationDateDisplay').textContent = formatReadableDate(a.activeOvulation, false);
+      const fs = addDays(a.activeOvulation, -5), fe = addDays(a.activeOvulation, 1);
+      document.getElementById('fertileWindowDisplay').textContent = ur ? ('زرخیز: ' + formatReadableDate(fs) + ' تا ' + formatReadableDate(fe)) : ('Fertile: ' + formatReadableDate(fs) + ' – ' + formatReadableDate(fe));
+      document.getElementById('fertilityChanceDisplay').textContent = p.fertility;
+      document.getElementById('avgCycleDisplay').textContent = ur ? (a.effectiveCycleLength + ' دن') : (a.effectiveCycleLength + ' Days');
+      document.getElementById('avgPeriodDisplay').textContent = ur ? (a.periodLength + ' دن') : (a.periodLength + ' Days');
+      document.getElementById('loggedCyclesCount').textContent = ur ? (a.episodes.length + ' چکر درج ہیں') : (a.episodes.length + ' cycle' + (a.episodes.length === 1 ? '' : 's') + ' logged');
+    }
+
+    function renderCalendar(a) {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const y = currentViewMonth.getFullYear(), m = currentViewMonth.getMonth();
+      document.getElementById('calendarMonthYear').textContent = currentLang === 'ur' ? (URDU_MONTHS[m] + ' ' + y) : currentViewMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const first = new Date(y, m, 1).getDay(), total = new Date(y, m + 1, 0).getDate(), tk = toDateKey(today);
+      for (let i = 0; i < first; i++) { const e = document.createElement('div'); grid.appendChild(e); }
+      for (let day = 1; day <= total; day++) {
+        const key = toDateKey(new Date(y, m, day));
+        const log = appState.logs[key];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cal-cell';
+        const isLogged = a.loggedPeriodSet.has(key), isOv = a.ovulationDays.has(key);
+        if (isLogged) btn.classList.add('logged');
+        else if (a.predictedPeriods.has(key)) btn.classList.add('predicted');
+        else if (isOv) btn.classList.add('ovulation');
+        else if (a.fertileDays.has(key)) btn.classList.add('fertile');
+        if (key === selectedDateKey) btn.classList.add('selected');
+        if (key === tk) btn.classList.add('today');
+        const num = document.createElement('span'); num.textContent = String(day); btn.appendChild(num);
+        const dots = document.createElement('span'); dots.className = 'dots';
+        if (log && ((log.symptoms && log.symptoms.length) || log.mood || (log.notes && log.notes.trim()))) {
+          const sd = document.createElement('span'); sd.className = 'dot'; sd.style.background = (isLogged || isOv) ? '#fff' : '#9333ea'; dots.appendChild(sd);
+        }
+        btn.appendChild(dots);
+        btn.addEventListener('click', () => { selectedDateKey = key; loadDay(key, a); renderCalendar(a); });
+        grid.appendChild(btn);
+      }
+    }
+
+    function loadDay(key, a) {
+      const dt = parseDateKey(key), isT = key === toDateKey(today), ur = currentLang === 'ur';
+      document.getElementById('selectedDateHeading').textContent = isT ? ((ur ? 'آج، ' : 'Today, ') + formatReadableDate(dt)) : formatReadableDate(dt, true);
+      const dd = diffDays(a.latestStart, dt);
+      const cd = ((dd % a.effectiveCycleLength) + a.effectiveCycleLength) % a.effectiveCycleLength + 1;
+      const p = getPhaseInfo(cd, a.effectiveCycleLength, a.periodLength);
+      const pb = document.getElementById('selectedDatePhaseBadge');
+      pb.textContent = ur ? ('دن ' + cd + ' · ' + p.shortName) : ('Day ' + cd + ' · ' + p.shortName);
+      pb.style.color = p.color;
+      const ex = appState.logs[key] || { flow: 'none', mood: '', symptoms: [], notes: '' };
+      draftLog = { flow: ex.flow || 'none', mood: ex.mood || '', symptoms: Array.isArray(ex.symptoms) ? ex.symptoms.slice() : [], notes: ex.notes || '' };
+      syncForm();
+    }
+
+    function syncForm() {
+      document.querySelectorAll('#flowSelector button').forEach(b => b.classList.toggle('active', b.dataset.flow === draftLog.flow));
+      document.querySelectorAll('#moodSelector button').forEach(b => b.classList.toggle('active-mood', b.dataset.mood === draftLog.mood));
+      document.querySelectorAll('#symptomSelector button').forEach(b => b.classList.toggle('active-sym', draftLog.symptoms.includes(b.dataset.symptom)));
+      document.getElementById('dailyNotesInput').value = draftLog.notes;
+    }
+
+    function renderHistory(a) {
+      const box = document.getElementById('cycleHistoryList');
+      const ur = currentLang === 'ur', dict = TRANSLATIONS[currentLang];
+      box.innerHTML = '';
+      if (!a.episodes.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'padding:20px 0;text-align:center;font-size:13px;color:var(--text-subtle);';
+        empty.textContent = dict.noHistoryText;
+        box.appendChild(empty);
+        return;
+      }
+      a.episodes.slice().reverse().forEach((ep, i) => {
+        const oi = a.episodes.length - 1 - i;
+        const dur = diffDays(ep.start, ep.end) + 1;
+        let spanText = dict.inProgress;
+        if (oi < a.episodes.length - 1) {
+          const sp = diffDays(ep.start, a.episodes[oi + 1].start);
+          spanText = ur ? (sp + ' دن کا چکر') : (sp + '-day cycle');
+        }
+        const row = document.createElement('div');
+        row.className = 'hist-row';
+        const left = document.createElement('div');
+        left.style.cssText = 'display:flex;align-items:center;gap:10px;';
+        const idx = document.createElement('div'); idx.className = 'hist-index'; idx.textContent = '#' + (oi + 1);
+        const info = document.createElement('div');
+        const t = document.createElement('div'); t.style.cssText = 'font-size:14px;font-weight:700;';
+        t.textContent = formatReadableDate(ep.start, true) + ' – ' + formatReadableDate(ep.end, true);
+        const sub = document.createElement('div'); sub.className = 'muted-label'; sub.style.fontWeight = '500';
+        sub.textContent = ur ? (dur + ' دن ماہواری رہی') : (dur + ' day' + (dur > 1 ? 's' : '') + ' of flow');
+        info.appendChild(t); info.appendChild(sub);
+        left.appendChild(idx); left.appendChild(info);
+        const right = document.createElement('span');
+        right.style.cssText = 'font-size:12px;font-weight:700;color:' + (oi === a.episodes.length - 1 ? 'var(--rose-700)' : 'var(--text-subtle)') + ';';
+        right.textContent = spanText;
+        row.appendChild(left); row.appendChild(right);
+        box.appendChild(row);
+      });
+    }
+
+    function refreshApp() {
+      const a = analyzeCycles();
+      renderDashboard(a);
+      renderCalendar(a);
+      loadDay(selectedDateKey, a);
+      renderHistory(a);
+    }
+
+    document.getElementById('langToggleBtn').addEventListener('click', () => {
+      const next = currentLang === 'en' ? 'ur' : 'en';
+      applyLanguage(next);
+      showToast(next === 'ur' ? 'زبان اردو میں تبدیل کر دی گئی ہے' : 'Language switched to English');
+    });
+    document.querySelectorAll('#flowSelector button').forEach(b => b.addEventListener('click', () => { draftLog.flow = b.dataset.flow; syncForm(); }));
+    document.querySelectorAll('#moodSelector button').forEach(b => b.addEventListener('click', () => { draftLog.mood = draftLog.mood === b.dataset.mood ? '' : b.dataset.mood; syncForm(); }));
+    document.querySelectorAll('#symptomSelector button').forEach(b => b.addEventListener('click', () => {
+      const s = b.dataset.symptom;
+      draftLog.symptoms = draftLog.symptoms.includes(s) ? draftLog.symptoms.filter(x => x !== s) : draftLog.symptoms.concat([s]);
+      syncForm();
+    }));
+    document.getElementById('saveDayLogBtn').addEventListener('click', () => {
+      draftLog.notes = document.getElementById('dailyNotesInput').value.trim();
+      if (draftLog.flow === 'none' && !draftLog.mood && !draftLog.symptoms.length && !draftLog.notes) delete appState.logs[selectedDateKey];
+      else appState.logs[selectedDateKey] = { flow: draftLog.flow, mood: draftLog.mood, symptoms: draftLog.symptoms.slice(), notes: draftLog.notes };
+      saveState(); refreshApp();
+      const dt = formatReadableDate(parseDateKey(selectedDateKey));
+      showToast(currentLang === 'ur' ? (dt + ' کا ریکارڈ محفوظ ہو گیا') : ('Saved log for ' + dt));
+    });
+    document.getElementById('clearDayLogBtn').addEventListener('click', () => {
+      delete appState.logs[selectedDateKey]; saveState(); refreshApp();
+      showToast(currentLang === 'ur' ? 'منتخب تاریخ کا ریکارڈ صاف کر دیا گیا' : 'Cleared log for selected date');
+    });
+    document.getElementById('quickLogPeriodBtn').addEventListener('click', () => {
+      const ex = appState.logs[selectedDateKey] || { flow: 'none', mood: '', symptoms: [], notes: '' };
+      if (ex.flow === 'none') ex.flow = 'medium';
+      appState.logs[selectedDateKey] = ex; saveState(); refreshApp();
+      const dt = formatReadableDate(parseDateKey(selectedDateKey));
+      showToast(currentLang === 'ur' ? (dt + ' کے لیے ماہواری درج ہو گئی') : ('Period flow logged for ' + dt));
+    });
+    document.getElementById('prevMonthBtn').addEventListener('click', () => { currentViewMonth = new Date(currentViewMonth.getFullYear(), currentViewMonth.getMonth() - 1, 1); renderCalendar(analyzeCycles()); });
+    document.getElementById('nextMonthBtn').addEventListener('click', () => { currentViewMonth = new Date(currentViewMonth.getFullYear(), currentViewMonth.getMonth() + 1, 1); renderCalendar(analyzeCycles()); });
+    document.getElementById('todayBtn').addEventListener('click', () => { currentViewMonth = new Date(today.getFullYear(), today.getMonth(), 1); selectedDateKey = toDateKey(today); refreshApp(); });
+
+    const modal = document.getElementById('settingsModal');
+    const resetBtn = document.getElementById('resetAllDataBtn');
+    function closeModal() { modal.classList.remove('open'); resetArmed = false; resetBtn.textContent = TRANSLATIONS[currentLang].resetAllBtn; }
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      const a = analyzeCycles();
+      document.getElementById('lastPeriodStartInput').value = toDateKey(a.latestStart);
+      document.getElementById('cycleLengthInput').value = appState.settings.cycleLength;
+      document.getElementById('periodLengthInput').value = appState.settings.periodLength;
+      resetArmed = false;
+      resetBtn.textContent = TRANSLATIONS[currentLang].resetAllBtn;
+      modal.classList.add('open');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const ns = document.getElementById('lastPeriodStartInput').value;
+      const cl = parseInt(document.getElementById('cycleLengthInput').value, 10);
+      const pl = parseInt(document.getElementById('periodLengthInput').value, 10);
+      if (cl >= 18 && cl <= 45) appState.settings.cycleLength = cl;
+      if (pl >= 2 && pl <= 12) appState.settings.periodLength = pl;
+      if (ns) {
+        appState.settings.fallbackStartDate = ns;
+        if (!appState.logs[ns] || appState.logs[ns].flow === 'none') {
+          const sd = parseDateKey(ns);
+          for (let i = 0; i < appState.settings.periodLength; i++) {
+            const k = toDateKey(addDays(sd, i));
+            if (!appState.logs[k]) appState.logs[k] = { flow: i === 1 || i === 2 ? 'heavy' : 'medium', mood: '', symptoms: [], notes: '' };
+          }
+        }
+      }
+      saveState(); closeModal(); refreshApp();
+      showToast(currentLang === 'ur' ? 'ترتیبات محفوظ ہو گئیں' : 'Cycle settings updated');
+    });
+    resetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = currentLang === 'ur' ? 'تصدیق کے لیے دوبارہ دبائیں' : 'Tap again to confirm';
+        return;
+      }
+      appState = { settings: { cycleLength: 28, periodLength: 5, fallbackStartDate: toDateKey(today) }, logs: {} };
+      saveState(); closeModal(); refreshApp();
+      showToast(currentLang === 'ur' ? 'تمام ڈیٹا صاف کر دیا گیا' : 'All cycle data cleared');
+    });
+    document.getElementById('loadDemoDataBtn').addEventListener('click', () => {
+      const sample = {}, offsets = [-67,-39,-11], flows = ['medium','heavy','heavy','medium','light'];
+      offsets.forEach(off => {
+        const s = addDays(today, off);
+        for (let d = 0; d < 5; d++) sample[toDateKey(addDays(s, d))] = { flow: flows[d], mood: d === 0 ? 'Sensitive' : d === 1 ? 'Tired' : 'Calm', symptoms: d < 2 ? ['Cramps','Fatigue'] : d === 2 ? ['Bloating'] : [], notes: d === 0 ? 'Cycle started' : '' };
+        sample[toDateKey(addDays(s, 13))] = { flow: 'none', mood: 'Energetic', symptoms: [], notes: 'High energy & clear focus' };
+      });
+      appState.logs = sample; appState.settings.cycleLength = 28; appState.settings.periodLength = 5;
+      saveState(); refreshApp();
+      showToast(currentLang === 'ur' ? '3 ماہ کا نمونہ ریکارڈ لوڈ ہو گیا' : 'Loaded 3-month sample cycle history');
+    });
+
+    applyLanguage(currentLang);
+  </script>
+</body>
+</html>
