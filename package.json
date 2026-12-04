@@ -1,0 +1,9 @@
+{
+  "name": "hassan-dress-fation-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for Hassan Dress Fation",
+  "scripts": {
+    "build:android": "npx cap sync android"
+  }
+}
